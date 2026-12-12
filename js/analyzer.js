@@ -114,36 +114,39 @@ export function analyzePlantImage(img) {
       const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
       const l = lum[idx];
 
-      // Afstand tot achtergrondkleur
-      const bgDist = Math.hypot(r - bgR, g - bgG, b - bgB);
+      // Afstand tot achtergrondkleur (lucht én rij-specifieke muur/schutting op zijranden)
+      const skyBgDist = Math.hypot(r - bgR, g - bgG, b - bgB);
+      const rowBgDist = Math.hypot(r - rowBgR[y], g - rowBgG[y], b - rowBgB[y]);
+      const bgDist = Math.min(skyBgDist, rowBgDist);
 
       // Lokale gradiënt (randsterkte - essentieel voor dunne kale takken!)
       const gx = Math.abs(lum[idx + 1] - lum[idx - 1]);
       const gy = Math.abs(lum[idx + w] - lum[idx - w]);
       const grad = gx + gy;
 
-      // Negeer zeer lichte achtergrondlucht/witte muur
-      const isSkyLike = l > 185 && sat < 0.16 && bgDist < 55;
-      if (isSkyLike) continue;
+      // Negeer zeer lichte achtergrondlucht/witte muur of pixel identiek aan zijrand-muur/schutting
+      const isSkyLike = l > 185 && sat < 0.16 && skyBgDist < 55;
+      const isRowWallLike = rowBgDist < 24 && grad < 26;
+      if (isSkyLike || isRowWallLike) continue;
 
       // Negeer randen helemaal aan de uiterste zijkant (schutting/buurplanten) tenzij groot
       const nx = x / w;
       const ny = y / h;
       const centerDist = Math.hypot((nx - 0.5) * 1.15, (ny - 0.5) * 0.95);
-      const spatialWeight = centerDist < 0.58 ? 1.0 : Math.max(0.25, 1.0 - (centerDist - 0.58) * 1.9);
+      const spatialWeight = centerDist < 0.58 ? 1.0 : Math.max(0.22, 1.0 - (centerDist - 0.58) * 1.95);
 
       // Groen blad (inclusief donkergroen taxus & zilvergrijs lavendel/olijf)
-      const isGreen = (g > r * 1.04 && g > b * 1.06 && g > 32 && sat > 0.12) ||
-                      (g >= r && g > b * 1.04 && l > 40 && l < 175 && sat > 0.08 && bgDist > 35);
+      const isGreen = (g > r * 1.04 && g > b * 1.06 && g > 32 && sat > 0.12 && rowBgDist > 16) ||
+                      (g >= r && g > b * 1.04 && l > 40 && l < 175 && sat > 0.08 && bgDist > 30);
 
       // Hout / tak / stam (bruin, donkerbruin, grijsbruin met contrast tegen achtergrond)
-      const isWoody = (l < 138 && r >= b * 0.96 && bgDist > 42 && (grad > 14 || l < 92));
+      const isWoody = (l < 138 && r >= b * 0.96 && bgDist > 32 && (grad > 14 || (l < 88 && rowBgDist > 26)));
 
       // Bloemen of gedroogde hortensiakoppen
-      const isPurple = (b > g * 1.08 && r > g * 1.02 && sat > 0.18 && l > 50);
-      const isPinkRed = (r > g * 1.18 && r > b * 1.08 && sat > 0.22 && l > 55 && l < 215);
-      const isYellow = (r > 155 && g > 135 && b < 95 && sat > 0.35);
-      const isDryFlower = (r > g * 1.06 && g > b * 1.06 && l > 95 && l < 185 && sat > 0.15 && sat < 0.45 && grad > 18 && bgDist > 45);
+      const isPurple = (b > g * 1.08 && r > g * 1.02 && sat > 0.18 && l > 50 && rowBgDist > 22);
+      const isPinkRed = (r > g * 1.18 && r > b * 1.08 && sat > 0.22 && l > 55 && l < 215 && rowBgDist > 22);
+      const isYellow = (r > 155 && g > 135 && b < 95 && sat > 0.35 && rowBgDist > 22);
+      const isDryFlower = (r > g * 1.05 && g > b * 1.04 && l > 88 && l < 185 && sat > 0.14 && sat < 0.45 && grad > 20 && bgDist > 32);
 
       let score = 0;
       if (isGreen && y < lawnBottomY) {
@@ -155,7 +158,7 @@ export function analyzePlantImage(img) {
       } else if (isWoody && y < lawnBottomY + Math.floor(h * 0.08)) {
         score = grad > 22 ? 0.92 : 0.72;
         woodyMask[idx] = 1;
-      } else if (bgDist > 68 && grad > 28 && l < 175 && y < lawnBottomY) {
+      } else if (bgDist > 58 && grad > 28 && l < 175 && y < lawnBottomY) {
         score = 0.65;
       }
 
