@@ -25,19 +25,10 @@ export function analyzePlantImage(img) {
   ctx.drawImage(img, 0, 0, w, h);
   const { data } = ctx.getImageData(0, 0, w, h);
 
-  // 1. Schat achtergrondkleur uit boven- en zijranden (lucht of lichte muur)
+  // 1. Schat achtergrondkleur zowel globaal (lucht) als per rij (muur/schutting op zijranden)
   let bgR = 0, bgG = 0, bgB = 0, bgCount = 0;
   for (let x = 0; x < w; x++) {
-    for (let y = 0; y < Math.max(3, Math.floor(h * 0.08)); y++) {
-      const i = (y * w + x) * 4;
-      bgR += data[i];
-      bgG += data[i + 1];
-      bgB += data[i + 2];
-      bgCount++;
-    }
-  }
-  for (let y = Math.floor(h * 0.08); y < Math.floor(h * 0.55); y++) {
-    for (const x of [0, 1, 2, w - 3, w - 2, w - 1]) {
+    for (let y = 0; y < Math.max(3, Math.floor(h * 0.06)); y++) {
       const i = (y * w + x) * 4;
       bgR += data[i];
       bgG += data[i + 1];
@@ -48,6 +39,27 @@ export function analyzePlantImage(img) {
   bgR /= Math.max(1, bgCount);
   bgG /= Math.max(1, bgCount);
   bgB /= Math.max(1, bgCount);
+
+  // Per-rij zijrand-achtergrond (pakt schuttingen en bakstenen muren nauwkeurig weg!)
+  const rowBgR = new Float32Array(h);
+  const rowBgG = new Float32Array(h);
+  const rowBgB = new Float32Array(h);
+  const edgeStrip = Math.max(3, Math.floor(w * 0.04));
+  for (let y = 0; y < h; y++) {
+    let rr = 0, rg = 0, rb = 0, rc = 0;
+    for (let dx = 0; dx < edgeStrip; dx++) {
+      for (const x of [dx, w - 1 - dx]) {
+        const i = (y * w + x) * 4;
+        rr += data[i];
+        rg += data[i + 1];
+        rb += data[i + 2];
+        rc++;
+      }
+    }
+    rowBgR[y] = rr / Math.max(1, rc);
+    rowBgG[y] = rg / Math.max(1, rc);
+    rowBgB[y] = rb / Math.max(1, rc);
+  }
 
   // Luminantie-array voor snelle randdetectie (takken tegen lucht/muur)
   const lum = new Float32Array(w * h);
