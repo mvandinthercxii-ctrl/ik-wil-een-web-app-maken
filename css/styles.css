@@ -432,6 +432,58 @@ button, input, select {
   color: var(--text-muted);
 }
 
+/* Hoe werkt het blok */
+.how-it-works {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.how-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.how-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 11px;
+  min-width: 0;
+}
+
+.how-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--green-800);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.how-step strong {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--green-900);
+  margin-bottom: 2px;
+}
+
+.how-step p {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
 /* Editor Stage */
 .editor-card {
   padding: 16px;
@@ -495,6 +547,54 @@ button, input, select {
   touch-action: none;
   max-width: 100%;
   height: auto;
+}
+
+/* Zoom controls op de foto */
+.zoom-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  background: rgba(16, 25, 20, 0.82);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.zoom-btn {
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.zoom-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.zoom-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.zoom-pct {
+  font-size: 0.76rem;
+  min-width: 44px;
+  font-variant-numeric: tabular-nums;
 }
 
 .canvas-legend {
@@ -700,9 +800,33 @@ button, input, select {
   text-align: center;
 }
 
+.cut-detail-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cut-detail-item {
+  background: #ffffff;
+  border: 1px solid #e3ece5;
+  border-radius: 11px;
+  padding: 9px 11px;
+}
+
+.cut-detail-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--green-700);
+  margin-bottom: 2px;
+}
+
 .active-cut-reason {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: var(--text);
+  line-height: 1.45;
 }
 
 .active-cut-tip {
@@ -1083,12 +1207,107 @@ select:focus {
 }
 
 .angle-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 10px 12px;
   font-size: 0.84rem;
   color: var(--text);
+}
+
+.angle-diagram {
+  width: 72px;
+  height: 60px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 2px;
+  display: grid;
+  place-items: center;
+}
+
+.angle-diagram svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Uitgebreide stap-voor-stap uitleg */
+.guide-box {
+  border: 1px solid #cce3d5;
+  background: var(--green-50);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.guide-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--green-900);
+  user-select: none;
+}
+
+.guide-summary::-webkit-details-marker {
+  display: none;
+}
+
+.guide-chevron {
+  transition: transform 0.18s ease;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.guide-box[open] .guide-chevron {
+  transform: rotate(180deg);
+}
+
+.guide-content {
+  padding: 0 13px 13px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guide-intro {
+  font-size: 0.83rem;
+  color: var(--green-900);
+  line-height: 1.45;
+}
+
+.guide-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.guide-step-card {
+  background: #ffffff;
+  border: 1px solid #d7e8dd;
+  border-radius: 10px;
+  padding: 9px 11px;
+}
+
+.guide-step-card strong {
+  display: block;
+  font-size: 0.83rem;
+  color: var(--green-900);
+  margin-bottom: 2px;
+}
+
+.guide-step-card p {
+  font-size: 0.81rem;
+  color: var(--text-muted);
+  line-height: 1.42;
 }
 
 .cuts-list {
@@ -1392,6 +1611,15 @@ select:focus {
 
   .demo-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .how-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .zoom-btn {
+    min-width: 34px;
+    height: 32px;
   }
 
   .demo-card {

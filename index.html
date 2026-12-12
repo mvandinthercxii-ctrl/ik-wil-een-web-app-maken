@@ -114,6 +114,34 @@
             </button>
           </div>
         </div>
+
+        <!-- Korte uitleg hoe het werkt -->
+        <div class="how-it-works">
+          <span class="section-eyebrow">Hoe werkt SnoeiGids?</span>
+          <div class="how-grid">
+            <div class="how-step">
+              <span class="how-num">1</span>
+              <div>
+                <strong>Fotografeer van voet tot top</strong>
+                <p>Maak een duidelijke foto recht van voren zodat de hele kroon en stam (of struikvoet) in beeld staan.</p>
+              </div>
+            </div>
+            <div class="how-step">
+              <span class="how-num">2</span>
+              <div>
+                <strong>Soort herkennen of kiezen</strong>
+                <p>We herkennen de vorm en kleuren automatisch, of je zoekt zelf je boom of struik op uit de lijst.</p>
+              </div>
+            </div>
+            <div class="how-step">
+              <span class="how-num">3</span>
+              <div>
+                <strong>Zoom in &amp; volg de strepen</strong>
+                <p>Rode strepen zijn hoofdsnoei, oranje zijn optioneel/verjonging en groen toont de gewenste vorm. Zoom in om knoppen goed te zien.</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Actieve foto + interactief snoei-canvas -->
@@ -139,6 +167,14 @@
 
         <div class="canvas-wrapper">
           <canvas id="pruning-canvas" aria-label="Foto met snoeilijnen"></canvas>
+
+          <!-- Zoom bediening op de foto -->
+          <div class="zoom-controls" role="group" aria-label="In- en uitzoomen op foto">
+            <button id="btn-zoom-out" class="zoom-btn" type="button" aria-label="Uitzoomen" title="Uitzoomen">−</button>
+            <button id="btn-zoom-reset" class="zoom-btn zoom-pct" type="button" aria-label="Zoom herstellen naar 100%" title="Herstel naar 100%">100%</button>
+            <button id="btn-zoom-in" class="zoom-btn" type="button" aria-label="Inzoomen" title="Inzoomen">+</button>
+          </div>
+
           <div class="canvas-legend" aria-hidden="true">
             <span class="legend-item"><i class="swatch swatch-red"></i>Hoofdsnoei</span>
             <span class="legend-item"><i class="swatch swatch-amber"></i>Optioneel</span>
@@ -188,7 +224,7 @@
         </div>
 
         <p id="mode-hint" class="mode-hint">
-          Tik op een snoeistreep of nummer op de foto om de uitleg te zien.
+          Tik op een snoeistreep voor uitleg · Knijp met 2 vingers, dubbeltik of gebruik +/− om in te zoomen.
         </p>
 
         <!-- Geselecteerde snede detailkaart -->
@@ -207,7 +243,22 @@
               <button id="btn-next-cut" class="btn-icon" type="button" aria-label="Volgende snoeistreep">→</button>
             </div>
           </div>
-          <p id="active-cut-reason" class="active-cut-reason"></p>
+
+          <div class="cut-detail-grid">
+            <div class="cut-detail-item">
+              <span class="cut-detail-label">Waarom deze snede?</span>
+              <p id="active-cut-reason" class="active-cut-reason"></p>
+            </div>
+            <div id="active-cut-howto-wrap" class="cut-detail-item">
+              <span class="cut-detail-label">Hoe knip je precies?</span>
+              <p id="active-cut-howto" class="active-cut-reason"></p>
+            </div>
+            <div id="active-cut-effect-wrap" class="cut-detail-item">
+              <span class="cut-detail-label">Wat is het resultaat?</span>
+              <p id="active-cut-effect" class="active-cut-reason"></p>
+            </div>
+          </div>
+
           <div id="active-cut-tip" class="active-cut-tip"></div>
         </div>
       </div>
@@ -326,10 +377,37 @@
         <div class="advice-summary">
           <p id="plant-summary"></p>
           <div class="angle-box">
-            <strong>✂ Snoeihoek &amp; techniek:</strong>
-            <span id="plant-angle"></span>
+            <div class="angle-diagram" aria-hidden="true">
+              <svg viewBox="0 0 92 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Tak -->
+                <path d="M34 72L42 10" stroke="#7c5638" stroke-width="10" stroke-linecap="round"/>
+                <!-- Naar buiten wijzend oog/knop -->
+                <path d="M44 42C51 39 56 34 59 29C53 31 48 34 44 37Z" fill="#2f7d58"/>
+                <circle cx="48" cy="36" r="3" fill="#1c4a35"/>
+                <!-- 45 graden snoeilijn -->
+                <path d="M24 34L62 20" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 3" stroke-linecap="round"/>
+                <text x="64" y="22" fill="#dc2626" font-size="10" font-weight="700" font-family="sans-serif">45°</text>
+                <text x="56" y="45" fill="#1c4a35" font-size="8.5" font-weight="600" font-family="sans-serif">oog</text>
+              </svg>
+            </div>
+            <div>
+              <strong>✂ Snoeihoek &amp; techniek:</strong>
+              <span id="plant-angle"></span>
+            </div>
           </div>
         </div>
+
+        <!-- Uitgebreide stap-voor-stap uitleg voor deze snoeimethode -->
+        <details id="pruning-guide-box" class="guide-box" open>
+          <summary class="guide-summary">
+            <span id="guide-heading">Stap-voor-stap snoeiuitleg</span>
+            <span class="guide-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="guide-content">
+            <p id="guide-intro" class="guide-intro"></p>
+            <div id="guide-steps" class="guide-steps"></div>
+          </div>
+        </details>
 
         <!-- Stappenplan (synchroon met snoeistrepen) -->
         <div id="steps-section" class="steps-section hidden">
