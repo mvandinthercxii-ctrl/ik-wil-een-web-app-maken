@@ -7,6 +7,7 @@ import {
   PLANTS,
   CATEGORIES,
   CUSTOM_STYLES,
+  PRUNING_GUIDES,
   MONTHS_SHORT,
   MONTHS_FULL,
   createCustomPlant,
@@ -56,6 +57,9 @@ const el = {
   editorStatusText: document.getElementById('editor-status-text'),
 
   canvas: document.getElementById('pruning-canvas'),
+  btnZoomOut: document.getElementById('btn-zoom-out'),
+  btnZoomReset: document.getElementById('btn-zoom-reset'),
+  btnZoomIn: document.getElementById('btn-zoom-in'),
   chkTarget: document.getElementById('chk-target'),
   chkShade: document.getElementById('chk-shade'),
   chkNumbers: document.getElementById('chk-numbers'),
@@ -68,6 +72,10 @@ const el = {
   activeCutTitle: document.getElementById('active-cut-title'),
   activeCutType: document.getElementById('active-cut-type'),
   activeCutReason: document.getElementById('active-cut-reason'),
+  activeCutHowtoWrap: document.getElementById('active-cut-howto-wrap'),
+  activeCutHowto: document.getElementById('active-cut-howto'),
+  activeCutEffectWrap: document.getElementById('active-cut-effect-wrap'),
+  activeCutEffect: document.getElementById('active-cut-effect'),
   activeCutTip: document.getElementById('active-cut-tip'),
   cutCounter: document.getElementById('cut-counter'),
   btnPrevCut: document.getElementById('btn-prev-cut'),
@@ -93,6 +101,9 @@ const el = {
   monthBar: document.getElementById('month-bar'),
   plantSummary: document.getElementById('plant-summary'),
   plantAngle: document.getElementById('plant-angle'),
+  guideHeading: document.getElementById('guide-heading'),
+  guideIntro: document.getElementById('guide-intro'),
+  guideSteps: document.getElementById('guide-steps'),
   stepsSection: document.getElementById('steps-section'),
   cutsList: document.getElementById('cuts-list'),
   toolsList: document.getElementById('tools-list'),
@@ -127,6 +138,12 @@ const pruningCanvas = new PruningCanvas(el.canvas, {
     renderActiveCut();
     renderCutsList();
     updateDeleteButton();
+  },
+  onZoomChanged: (zoom) => {
+    const pct = Math.round(zoom * 100);
+    el.btnZoomReset.textContent = `${pct}%`;
+    el.btnZoomOut.disabled = zoom <= 1.01;
+    el.btnZoomIn.disabled = zoom >= 3.98;
   }
 });
 
@@ -398,6 +415,17 @@ function renderAdvicePanel() {
     return `<button type="button" class="${cls}" data-month="${m}" title="${capitalize(MONTHS_FULL[idx])}">${letter}</button>`;
   }).join('');
 
+  // Uitgebreide stap-voor-stap uitleg
+  const guide = PRUNING_GUIDES[p.pruningStyle] || PRUNING_GUIDES.new_wood_hard;
+  el.guideHeading.textContent = guide.heading;
+  el.guideIntro.textContent = guide.intro;
+  el.guideSteps.innerHTML = guide.steps.map(st => `
+    <div class="guide-step-card">
+      <strong>${escapeHtml(st.title)}</strong>
+      <p>${escapeHtml(st.text)}</p>
+    </div>
+  `).join('');
+
   // Gereedschap
   el.toolsList.innerHTML = p.tools.map(t => `<span class="tool-pill">${escapeHtml(t)}</span>`).join('');
 
@@ -413,6 +441,8 @@ function renderActiveCut() {
     el.activeCutTitle.textContent = 'Geen snoeistrepen aanwezig';
     el.activeCutType.textContent = 'Voeg een streep toe';
     el.activeCutReason.textContent = 'Klik op "+ Streep tekenen" om zelf een snoeilijn op de foto te zetten, of klik op "Herstel advies".';
+    el.activeCutHowtoWrap.classList.add('hidden');
+    el.activeCutEffectWrap.classList.add('hidden');
     el.activeCutTip.textContent = '';
     el.cutCounter.textContent = '0 / 0';
     return;
@@ -432,6 +462,21 @@ function renderActiveCut() {
   el.activeCutType.textContent = isSecondary ? 'Optioneel / Verjonging' : 'Hoofdsnoei';
   el.activeCutType.className = `cut-type-pill ${isSecondary ? 'secondary' : ''}`;
   el.activeCutReason.textContent = cut.reason;
+
+  if (cut.howTo) {
+    el.activeCutHowtoWrap.classList.remove('hidden');
+    el.activeCutHowto.textContent = cut.howTo;
+  } else {
+    el.activeCutHowtoWrap.classList.add('hidden');
+  }
+
+  if (cut.effect) {
+    el.activeCutEffectWrap.classList.remove('hidden');
+    el.activeCutEffect.textContent = cut.effect;
+  } else {
+    el.activeCutEffectWrap.classList.add('hidden');
+  }
+
   el.activeCutTip.innerHTML = `<strong>Tip:</strong> ${escapeHtml(cut.tip || state.selectedPlant.angleAdvice)}`;
   el.cutCounter.textContent = `${idx + 1} / ${cuts.length}`;
 }
@@ -578,6 +623,11 @@ function bindEvents() {
       : 'Zonder strepen';
   });
 
+  // Zoom bediening
+  el.btnZoomIn.addEventListener('click', () => pruningCanvas.zoomBy(1.35));
+  el.btnZoomOut.addEventListener('click', () => pruningCanvas.zoomBy(1 / 1.35));
+  el.btnZoomReset.addEventListener('click', () => pruningCanvas.resetZoom());
+
   // Canvas bewerkmodus
   document.querySelectorAll('[data-mode]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -588,9 +638,9 @@ function bindEvents() {
       updateDeleteButton();
 
       const hints = {
-        select: 'Tik op een snoeistreep of nummer op de foto om de uitleg te zien.',
-        edit: 'Sleep de witte bolletjes of de hele streep om deze exact op een tak te leggen.',
-        draw: 'Sleep met je vinger of muis dwars over een tak om zelf een extra snoeistreep te tekenen.'
+        select: 'Tik op een snoeistreep voor uitleg · Knijp met 2 vingers, dubbeltik of gebruik +/− om in te zoomen (sleep om te verschuiven).',
+        edit: 'Sleep de witte bolletjes of de hele streep om deze exact op een tak te leggen. Gebruik 2 vingers of +/− om in te zoomen.',
+        draw: 'Sleep met je vinger of muis dwars over een tak om zelf een extra snoeistreep te tekenen. Met 2 vingers kun je inzoomen.'
       };
       el.modeHint.textContent = hints[mode] || '';
     });
@@ -638,7 +688,7 @@ function bindEvents() {
     const li = e.target.closest('.cut-list-item');
     if (!li) return;
     state.selectedCutId = li.dataset.cutId;
-    pruningCanvas.selectCut(state.selectedCutId);
+    pruningCanvas.selectCut(state.selectedCutId, true);
     renderActiveCut();
     renderCutsList();
     updateDeleteButton();
@@ -787,7 +837,7 @@ function stepCut(delta) {
   if (idx === -1) idx = 0;
   idx = (idx + delta + cuts.length) % cuts.length;
   state.selectedCutId = cuts[idx].id;
-  pruningCanvas.selectCut(state.selectedCutId);
+  pruningCanvas.selectCut(state.selectedCutId, true);
   renderActiveCut();
   renderCutsList();
 }
