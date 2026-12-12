@@ -369,7 +369,8 @@ function renderPlantList() {
     hedge_trapezoid: 'Haag',
     subshrub_dome: 'Koepelsnoei',
     ornamental_min: 'Sierboom',
-    climber_spur: 'Klimplant'
+    climber_spur: 'Klimplant',
+    berry_cane: 'Oud hout weg'
   };
 
   el.plantList.innerHTML = results.map(p => {

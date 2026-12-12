@@ -1005,6 +1005,67 @@ export function generatePruningPlan(analysis, plant, options = {}) {
       break;
     }
 
+    case 'berry_cane': {
+      // Zwarte bes, Zomerframboos, Braam, Taybes, Jostabes, Vlierbes:
+      // Oude / afgedragen takken vlak bij de grond weg, jonge scheuten sparen!
+      const baseCutY = clamp(yMax - bh * (0.14 + intFactor * 0.2), yMin + bh * 0.58, yMax - 0.05);
+      const caneCount = intensity === 'light' ? 2 : intensity === 'heavy' ? 4 : 3;
+      const baseStems = sampleStemsAtHeight(baseCutY, caneCount);
+
+      baseStems.forEach((st, idx) => {
+        const span = clamp(bw * 0.072, 0.04, 0.072);
+        const tilt = idx % 2 === 0 ? -0.014 : 0.014;
+        addCut({
+          type: 'primary',
+          x1: clamp(st.x - span, 0.06, 0.94),
+          y1: clamp(baseCutY + tilt, 0.45, 0.94),
+          x2: clamp(st.x + span, 0.06, 0.94),
+          y2: clamp(baseCutY - tilt, 0.45, 0.94),
+          title: `Oude / afgedragen stengel #${idx + 1} laag bij de grond weg`,
+          reason: `Bij de ${plant.name.toLowerCase()} haal je de donkere, oudste of al afgedragen takken helemaal onderaan weg zodat jonge, lichtere scheuten volop zon en voeding krijgen.`,
+          howTo: 'Zoek de dikste, donkerste of vertakte oude tak bij de basis en knip hem zo laag mogelijk (op ca. 5 cm boven de grond) helemaal weg.',
+          effect: 'De struik verjongt continu vanaf de wortel en geeft grotere, sappigere bessen op de jonge scheuten.',
+          tip: 'Laat de frisse, gladde eenjarige scheuten staan — daar groeit je volgende oogst aan!'
+        });
+      });
+
+      // Kruisende / zwakke scheuten in het hart uitdunnen
+      addCut({
+        type: 'secondary',
+        x1: clamp(centerX - bw * 0.11, 0.08, 0.92),
+        y1: clamp(yMin + bh * 0.46, 0.22, 0.78),
+        x2: clamp(centerX + bw * 0.09, 0.08, 0.92),
+        y2: clamp(yMin + bh * 0.54, 0.26, 0.82),
+        title: 'Zwakke & kruisende takjes in het hart uitdunnen',
+        reason: 'Dunne, slappe scheuten en takjes die naar binnen groeien geven kleine bessen en verhogen de kans op schimmel en meeldauw.',
+        howTo: 'Knip dunne, zwakke sprieten en tegen elkaar schurende twijgen helemaal weg bij de basis of aanhechting.',
+        effect: 'Wind en zon bereiken de hele struik, waardoor bessen beter rijpen en makkelijker te plukken zijn.',
+        tip: 'Houd ongeveer 5 tot 8 sterke, goed gespreide jonge scheuten over.'
+      });
+
+      // Optioneel: te hoog uitstekende toppen bijsturen (vooral bij framboos/braam/vlier)
+      if (topPeaks.length > 0 && intensity !== 'light') {
+        const p = topPeaks[0];
+        addCut({
+          type: 'secondary',
+          x1: clamp(p.x - 0.065, 0.06, 0.94),
+          y1: clamp(p.y + bh * 0.09, 0.08, 0.55),
+          x2: clamp(p.x + 0.065, 0.06, 0.94),
+          y2: clamp(p.y + bh * 0.07, 0.08, 0.55),
+          title: 'Alleen te ver uitstekende top bijsturen (optioneel)',
+          reason: 'Alleen als een rank of stengel ver boven het rek of plukhoogte uitsteekt, kun je het uiterste puntje innemen.',
+          howTo: 'Knip bij zwarte bes NIET alle jonge toppen in; kort bij zomerframboos of braam in februari eventueel enkel de bovenste 10–15 cm boven een gezonde knop in.',
+          effect: 'De plant blijft netjes binnen het rek en makkelijk plukbaar zonder oogstverlies.',
+          tip: plant.angleAdvice
+        });
+      }
+
+      targetShape = buildArcPoints(centerX, yMin + bh * 0.54, bw * 0.44, bh * 0.42);
+      removeZones = [];
+      summaryNote = `Bessenstruik geanalyseerd · ${baseStems.length} lage verjongingssnedes op oud hout (jonge scheuten sparen)`;
+      break;
+    }
+
     case 'ornamental_min':
     default: {
       // Japanse esdoorn, Magnolia, Krentenboompje: minimale, respectvolle vormsnoei
