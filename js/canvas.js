@@ -1,6 +1,7 @@
 /**
  * SnoeiGids — Interactieve HTML5 Canvas renderer & editor voor snoeistrepen.
- * Ondersteunt klikken/tikken, verplaatsen van snoeilijnen, zelf tekenen,
+ * Ondersteunt inzoomen (knijpen met 2 vingers, scrollwiel, dubbeltik, +/− knoppen),
+ * pannen/verslepen, klikken/tikken, verplaatsen van snoeilijnen, zelf tekenen,
  * doelvorm-weergave, wegsnoeien-tint en PNG-export voor in de tuin.
  */
 
@@ -28,10 +29,22 @@ export class PruningCanvas {
     // 'select' | 'edit' | 'draw'
     this.mode = 'select';
 
+    // Zoom & Pan status (in CSS pixels)
+    this.zoom = 1;
+    this.minZoom = 1;
+    this.maxZoom = 4;
+    this.panX = 0;
+    this.panY = 0;
+
     // Interactie-status
     this.dragState = null;
+    this.panState = null;
     this.draftLine = null;
     this.hoverCutId = null;
+    this.activePointers = new Map();
+    this.pinchState = null;
+    this.lastTapTime = 0;
+    this.lastTapPos = null;
 
     this._bindEvents();
     this._resizeObserver = new ResizeObserver(() => this.resize());
@@ -44,6 +57,10 @@ export class PruningCanvas {
 
   setImage(img) {
     this.image = img;
+    this.zoom = 1;
+    this.panX = 0;
+    this.panY = 0;
+    this.callbacks.onZoomChanged?.(this.zoom);
     this.resize();
     this.render();
     requestAnimationFrame(() => this.resize());
@@ -66,13 +83,89 @@ export class PruningCanvas {
     this.mode = mode;
     this.draftLine = null;
     this.dragState = null;
-    this.canvas.style.cursor =
-      mode === 'draw' ? 'crosshair' : mode === 'edit' ? 'grab' : 'pointer';
+    this.panState = null;
+    this._updateCursor();
     this.render();
   }
 
-  selectCut(cutId) {
+  _updateCursor() {
+    if (this.mode === 'draw') {
+      this.canvas.style.cursor = 'crosshair';
+    } else if (this.mode === 'edit') {
+      this.canvas.style.cursor = 'grab';
+    } else {
+      this.canvas.style.cursor = this.zoom > 1.02 ? 'grab' : 'pointer';
+    }
+  }
+
+  // ---- Zoom & Pan API ----
+
+  setZoom(nextZoom, anchorX = null, anchorY = null) {
+    const w = this.cssWidth || 600;
+    const h = this.cssHeight || 450;
+    const clampedZoom = clamp(nextZoom, this.minZoom, this.maxZoom);
+
+    const ax = anchorX != null ? anchorX : w / 2;
+    const ay = anchorY != null ? anchorY : h / 2;
+
+    // Beeldpunt onder het anker behouden tijdens zoomen
+    const imgX = (ax - this.panX) / this.zoom;
+    const imgY = (ay - this.panY) / this.zoom;
+
+    this.zoom = clampedZoom;
+    this.panX = ax - imgX * this.zoom;
+    this.panY = ay - imgY * this.zoom;
+    this._clampPan();
+    this._updateCursor();
+    this.callbacks.onZoomChanged?.(this.zoom);
+    this.render();
+  }
+
+  zoomBy(factor) {
+    this.setZoom(this.zoom * factor);
+  }
+
+  resetZoom() {
+    this.zoom = 1;
+    this.panX = 0;
+    this.panY = 0;
+    this._updateCursor();
+    this.callbacks.onZoomChanged?.(this.zoom);
+    this.render();
+  }
+
+  focusOnCut(cut) {
+    if (!cut || this.zoom <= 1.02) return;
+    const w = this.cssWidth || 600;
+    const h = this.cssHeight || 450;
+    const midX = ((cut.x1 + cut.x2) / 2) * w;
+    const midY = ((cut.y1 + cut.y2) / 2) * h;
+    this.panX = w / 2 - midX * this.zoom;
+    this.panY = h / 2 - midY * this.zoom;
+    this._clampPan();
+    this.render();
+  }
+
+  _clampPan() {
+    const w = this.cssWidth || 600;
+    const h = this.cssHeight || 450;
+    if (this.zoom <= 1) {
+      this.panX = 0;
+      this.panY = 0;
+      return;
+    }
+    const minPanX = w - w * this.zoom;
+    const minPanY = h - h * this.zoom;
+    this.panX = clamp(this.panX, minPanX, 0);
+    this.panY = clamp(this.panY, minPanY, 0);
+  }
+
+  selectCut(cutId, shouldFocus = false) {
     this.selectedCutId = cutId;
+    if (shouldFocus) {
+      const found = this.cuts.find(c => c.id === cutId);
+      if (found) this.focusOnCut(found);
+    }
     this.render();
   }
 
@@ -93,6 +186,9 @@ export class PruningCanvas {
 
   resize() {
     if (!this.image || !this.canvas.parentElement) return;
+    const prevW = this.cssWidth || 0;
+    const prevH = this.cssHeight || 0;
+
     // Voorkom dat een oude grotere canvas-breedte de container oprekt bij schermverkleining
     this.canvas.style.width = '0px';
     const rawW = this.canvas.parentElement.clientWidth;
@@ -118,6 +214,12 @@ export class PruningCanvas {
     this.canvas.width = Math.round(this.cssWidth * dpr);
     this.canvas.height = Math.round(this.cssHeight * dpr);
     this.dpr = dpr;
+
+    if (prevW > 0 && prevH > 0) {
+      this.panX *= this.cssWidth / prevW;
+      this.panY *= this.cssHeight / prevH;
+      this._clampPan();
+    }
     this.render();
   }
 
@@ -130,19 +232,25 @@ export class PruningCanvas {
 
     ctx.save();
     if (!isExport) {
-      ctx.setTransform(this.dpr || 1, 0, 0, this.dpr || 1, 0, 0);
+      const dpr = this.dpr || 1;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      // Pas zoom & pan transformatie toe
+      ctx.translate(this.panX, this.panY);
+      ctx.scale(this.zoom, this.zoom);
+    } else {
+      ctx.clearRect(0, 0, w, h);
     }
 
-    ctx.clearRect(0, 0, w, h);
     ctx.drawImage(this.image, 0, 0, w, h);
+
+    const invZoomScale = isExport ? 1 : 1 / Math.pow(this.zoom, 0.62);
 
     if (this.options.showOverlay) {
       // 1. Optionele rode "wegsnoeien"-waas
       if (this.options.showRemoveShade && this.removeZones?.length) {
         ctx.save();
         ctx.fillStyle = 'rgba(220, 38, 38, 0.22)';
-        ctx.strokeStyle = 'rgba(220, 38, 38, 0.35)';
-        ctx.lineWidth = 1.5;
         for (const poly of this.removeZones) {
           if (poly.length < 3) continue;
           ctx.beginPath();
@@ -170,14 +278,13 @@ export class PruningCanvas {
         });
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        // Donkere halo voor leesbaarheid
         ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
-        ctx.lineWidth = Math.max(4, w * 0.006);
-        ctx.setLineDash([10, 8]);
+        ctx.lineWidth = Math.max(3.6, w * 0.006) * invZoomScale;
+        ctx.setLineDash([10 * invZoomScale, 8 * invZoomScale]);
         ctx.stroke();
 
         ctx.strokeStyle = '#34d399';
-        ctx.lineWidth = Math.max(2.4, w * 0.0038);
+        ctx.lineWidth = Math.max(2.2, w * 0.0038) * invZoomScale;
         ctx.stroke();
         ctx.restore();
       }
@@ -186,7 +293,7 @@ export class PruningCanvas {
       for (const cut of this.cuts) {
         const isSelected = !isExport && cut.id === this.selectedCutId;
         const isHovered = !isExport && cut.id === this.hoverCutId;
-        this._drawCut(ctx, cut, w, h, { isSelected, isHovered, isExport });
+        this._drawCut(ctx, cut, w, h, { isSelected, isHovered, isExport, invZoomScale });
       }
     }
 
@@ -196,7 +303,7 @@ export class PruningCanvas {
         ...this.draftLine,
         number: this.cuts.length + 1,
         type: 'primary'
-      }, w, h, { isSelected: true, isHovered: false, isExport: false, isDraft: true });
+      }, w, h, { isSelected: true, isHovered: false, isExport: false, isDraft: true, invZoomScale });
     }
 
     ctx.restore();
@@ -211,11 +318,10 @@ export class PruningCanvas {
     const cx = isCurved ? cut.cx * w : (x1 + x2) / 2;
     const cy = isCurved ? cut.cy * h : (y1 + y2) / 2;
 
-    // Middelpunt op de lijn (voor schaar-icoon)
     const midX = isCurved ? 0.25 * x1 + 0.5 * cx + 0.25 * x2 : (x1 + x2) / 2;
     const midY = isCurved ? 0.25 * y1 + 0.5 * cy + 0.25 * y2 : (y1 + y2) / 2;
 
-    const scale = Math.max(0.85, w / 680);
+    const scale = Math.max(0.75, w / 680) * (state.invZoomScale || 1);
     const primaryColor = cut.type === 'secondary' ? '#f59e0b' : '#ef4444';
     const glowColor = cut.type === 'secondary' ? 'rgba(245, 158, 11, 0.45)' : 'rgba(239, 68, 68, 0.45)';
     const lineW = (state.isSelected ? 4.4 : state.isHovered ? 3.8 : 3.2) * scale;
@@ -231,7 +337,6 @@ export class PruningCanvas {
       else ctx.lineTo(x2, y2);
     };
 
-    // Gloed bij selectie
     if (state.isSelected) {
       tracePath();
       ctx.strokeStyle = glowColor;
@@ -240,14 +345,12 @@ export class PruningCanvas {
       ctx.stroke();
     }
 
-    // Witte + donkere contrast-onderlaag zodat de streep op zowel lichte lucht als donker blad knalt
     tracePath();
     ctx.strokeStyle = 'rgba(15, 23, 42, 0.72)';
     ctx.lineWidth = lineW + 3.2 * scale;
     ctx.setLineDash([12 * scale, 8 * scale]);
     ctx.stroke();
 
-    // Hoofdsnoeilijn (rood of oranje gestippeld)
     tracePath();
     ctx.strokeStyle = primaryColor;
     ctx.lineWidth = lineW;
@@ -255,7 +358,6 @@ export class PruningCanvas {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Kleine eindmarkeringen (korte dwarsstreepjes / pijlpuntjes)
     const dotR = 3.5 * scale;
     for (const [px, py] of [[x1, y1], [x2, y2]]) {
       ctx.beginPath();
@@ -267,7 +369,6 @@ export class PruningCanvas {
       ctx.stroke();
     }
 
-    // Bewerk-handvatten in 'edit' modus
     if (!state.isExport && this.mode === 'edit' && (state.isSelected || state.isHovered)) {
       const handleR = 8 * scale;
       const pts = isCurved ? [[x1, y1], [cx, cy], [x2, y2]] : [[x1, y1], [x2, y2]];
@@ -282,10 +383,8 @@ export class PruningCanvas {
       });
     }
 
-    // Nummer-badge + schaar-symbool
     if (this.options.showNumbers && !state.isDraft) {
       const badgeR = (state.isSelected ? 14.5 : 12.5) * scale;
-      // Plaats badge net naast het uiteinde of midden zodat de tak zichtbaar blijft
       const bx = x2;
       const by = y2;
 
@@ -309,9 +408,8 @@ export class PruningCanvas {
       ctx.textBaseline = 'middle';
       ctx.fillText(String(cut.number), bx, by + 0.5);
 
-      // Subtiele schaar-badge in het midden bij langere lijnen of geselecteerde lijn
       const len = Math.hypot(x2 - x1, y2 - y1);
-      if (len > 58 * scale || state.isSelected) {
+      if (len > 54 * scale || state.isSelected) {
         const scR = 10.5 * scale;
         ctx.beginPath();
         ctx.arc(midX, midY, scR, 0, Math.PI * 2);
@@ -333,7 +431,7 @@ export class PruningCanvas {
   }
 
   /**
-   * Exporteer de foto + snoeistrepen + legenda als hoge-resolutie PNG.
+   * Exporteer de volledige foto + snoeistrepen + legenda als hoge-resolutie PNG.
    */
   exportAnnotatedPNG(plantName = 'Snoei-advies') {
     if (!this.image) return null;
@@ -350,7 +448,6 @@ export class PruningCanvas {
 
     this.render(ctx, imgW, imgH);
 
-    // Nette legenda-balk onderaan de geëxporteerde foto
     ctx.fillStyle = '#143325';
     ctx.fillRect(0, imgH, imgW, footerH);
 
@@ -370,26 +467,34 @@ export class PruningCanvas {
     return exp.toDataURL('image/png');
   }
 
-  // ---- Pointer interactie (muis + touch) ----
+  // ---- Pointer interactie (muis, touch, knijp-zoom & pannen) ----
 
-  _getNormPoint(e) {
+  _getPoint(e) {
     const rect = this.canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left; // scherm-px op canvas
+    const sy = e.clientY - rect.top;
+    // Converteer door inverse zoom/pan naar beeld-px (0..cssWidth)
+    const ix = (sx - this.panX) / this.zoom;
+    const iy = (sy - this.panY) / this.zoom;
     return {
-      x: clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0.01, 0.99),
-      y: clamp((e.clientY - rect.top) / Math.max(1, rect.height), 0.01, 0.99),
-      px: e.clientX - rect.left,
-      py: e.clientY - rect.top
+      sx,
+      sy,
+      px: ix,
+      py: iy,
+      x: clamp(ix / Math.max(1, rect.width), 0.01, 0.99),
+      y: clamp(iy / Math.max(1, rect.height), 0.01, 0.99)
     };
   }
 
   _hitTest(pt) {
+    if (!this.options.showOverlay) return null;
     const w = this.cssWidth || 600;
     const h = this.cssHeight || 450;
     const isTouch = window.matchMedia?.('(pointer: coarse)').matches;
-    const handleRadius = isTouch ? 26 : 18;
-    const lineRadius = isTouch ? 28 : 22;
+    // Schaal raakmarge terug met zoom zodat op het scherm altijd ~22-28px raakvlak geldt
+    const handleRadius = (isTouch ? 26 : 18) / this.zoom;
+    const lineRadius = (isTouch ? 28 : 22) / this.zoom;
 
-    // 1. Check handvatten in edit-modus
     if (this.mode === 'edit') {
       for (let i = this.cuts.length - 1; i >= 0; i--) {
         const c = this.cuts[i];
@@ -408,11 +513,9 @@ export class PruningCanvas {
       }
     }
 
-    // 2. Check nummer-badges en lijnsegmenten
     let best = null;
     let bestDist = lineRadius;
     for (const c of this.cuts) {
-      // Badge bij x2, y2
       const bd = Math.hypot(pt.px - c.x2 * w, pt.py - c.y2 * h);
       if (bd < handleRadius) return { cut: c, part: 'body' };
 
@@ -441,24 +544,65 @@ export class PruningCanvas {
     return distToSegment(px, py, x1, y1, x2, y2);
   }
 
-  _bindEvents() {
-    this.canvas.addEventListener('pointerdown', (e) => {
-      if (!this.image || !this.options.showOverlay) return;
-      this.canvas.setPointerCapture(e.pointerId);
-      const pt = this._getNormPoint(e);
+  _startPinchIfTwoPointers() {
+    if (this.activePointers.size !== 2) return;
+    const pts = [...this.activePointers.values()];
+    const dist = Math.max(10, Math.hypot(pts[1].sx - pts[0].sx, pts[1].sy - pts[0].sy));
+    const midX = (pts[0].sx + pts[1].sx) / 2;
+    const midY = (pts[0].sy + pts[1].sy) / 2;
 
-      if (this.mode === 'draw') {
+    // Stop lopende 1-vinger acties zodra 2e vinger het scherm raakt
+    this.draftLine = null;
+    this.dragState = null;
+    this.panState = null;
+
+    this.pinchState = {
+      startDist: dist,
+      startZoom: this.zoom,
+      startPanX: this.panX,
+      startPanY: this.panY,
+      startMidX: midX,
+      startMidY: midY
+    };
+  }
+
+  _bindEvents() {
+    // Scrollwiel zoom (desktop)
+    this.canvas.addEventListener('wheel', (e) => {
+      if (!this.image) return;
+      e.preventDefault();
+      const pt = this._getPoint(e);
+      const factor = e.deltaY < 0 ? 1.16 : 1 / 1.16;
+      this.setZoom(this.zoom * factor, pt.sx, pt.sy);
+    }, { passive: false });
+
+    this.canvas.addEventListener('pointerdown', (e) => {
+      if (!this.image) return;
+      this.canvas.setPointerCapture(e.pointerId);
+      const pt = this._getPoint(e);
+      this.activePointers.set(e.pointerId, pt);
+
+      // Twee vingers -> knijp-zoom + pannen
+      if (this.activePointers.size === 2) {
+        this._startPinchIfTwoPointers();
+        return;
+      }
+      if (this.activePointers.size > 2) return;
+
+      // Tekenmodus (1 vinger/muis)
+      if (this.mode === 'draw' && this.options.showOverlay) {
         this.draftLine = { x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y };
         this.render();
         return;
       }
 
       const hit = this._hitTest(pt);
-      if (hit) {
-        this.selectedCutId = hit.cut.id;
-        this.callbacks.onSelectCut?.(hit.cut);
 
-        if (this.mode === 'edit') {
+      // Verplaatsmodus: sleep lijn als er een streep is geraakt, anders pan als ingezoomd
+      if (this.mode === 'edit') {
+        if (hit) {
+          this.selectedCutId = hit.cut.id;
+          this.callbacks.onSelectCut?.(hit.cut);
           this.dragState = {
             cut: hit.cut,
             part: hit.part,
@@ -467,15 +611,63 @@ export class PruningCanvas {
             orig: { ...hit.cut }
           };
           this.canvas.style.cursor = 'grabbing';
+          this.render();
+          return;
         }
+      }
+
+      // In 'select' modus (of buiten een lijn in 'edit' bij zoom > 1): voorbereiden op pannen of tikken
+      if (this.zoom > 1.02) {
+        this.panState = {
+          startSX: pt.sx,
+          startSY: pt.sy,
+          origPanX: this.panX,
+          origPanY: this.panY,
+          moved: false,
+          hitCut: hit?.cut || null
+        };
+        this.canvas.style.cursor = 'grabbing';
+      } else if (hit) {
+        this.selectedCutId = hit.cut.id;
+        this.callbacks.onSelectCut?.(hit.cut);
         this.render();
       }
     });
 
     this.canvas.addEventListener('pointermove', (e) => {
-      if (!this.image || !this.options.showOverlay) return;
-      const pt = this._getNormPoint(e);
+      if (!this.image) return;
+      const pt = this._getPoint(e);
 
+      if (this.activePointers.has(e.pointerId)) {
+        this.activePointers.set(e.pointerId, pt);
+      }
+
+      // 2-vinger knijp-zoom & pannen
+      if (this.pinchState && this.activePointers.size === 2) {
+        const pts = [...this.activePointers.values()];
+        const dist = Math.max(10, Math.hypot(pts[1].sx - pts[0].sx, pts[1].sy - pts[0].sy));
+        const midX = (pts[0].sx + pts[1].sx) / 2;
+        const midY = (pts[0].sy + pts[1].sy) / 2;
+
+        const nextZoom = clamp(
+          this.pinchState.startZoom * (dist / this.pinchState.startDist),
+          this.minZoom,
+          this.maxZoom
+        );
+
+        const imgAnchorX = (this.pinchState.startMidX - this.pinchState.startPanX) / this.pinchState.startZoom;
+        const imgAnchorY = (this.pinchState.startMidY - this.pinchState.startPanY) / this.pinchState.startZoom;
+
+        this.zoom = nextZoom;
+        this.panX = midX - imgAnchorX * this.zoom;
+        this.panY = midY - imgAnchorY * this.zoom;
+        this._clampPan();
+        this.callbacks.onZoomChanged?.(this.zoom);
+        this.render();
+        return;
+      }
+
+      // Zelf tekenen
       if (this.mode === 'draw' && this.draftLine) {
         this.draftLine.x2 = pt.x;
         this.draftLine.y2 = pt.y;
@@ -483,6 +675,7 @@ export class PruningCanvas {
         return;
       }
 
+      // Bestaande snoeistreep verslepen
       if (this.dragState) {
         const { cut, part, startX, startY, orig } = this.dragState;
         const dx = pt.x - startX;
@@ -511,7 +704,23 @@ export class PruningCanvas {
         return;
       }
 
-      // Hover feedback
+      // Pannen over ingezoomde foto
+      if (this.panState) {
+        const dx = pt.sx - this.panState.startSX;
+        const dy = pt.sy - this.panState.startSY;
+        if (Math.hypot(dx, dy) > 6) {
+          this.panState.moved = true;
+        }
+        if (this.panState.moved) {
+          this.panX = this.panState.origPanX + dx;
+          this.panY = this.panState.origPanY + dy;
+          this._clampPan();
+          this.render();
+        }
+        return;
+      }
+
+      // Hover feedback (desktop)
       const hit = this._hitTest(pt);
       const nextHover = hit ? hit.cut.id : null;
       if (nextHover !== this.hoverCutId) {
@@ -520,7 +729,18 @@ export class PruningCanvas {
       }
     });
 
-    const finishPointer = () => {
+    const finishPointer = (e) => {
+      const pt = this._getPoint(e);
+      this.activePointers.delete(e.pointerId);
+
+      if (this.pinchState) {
+        if (this.activePointers.size < 2) {
+          this.pinchState = null;
+        }
+        this._updateCursor();
+        return;
+      }
+
       if (this.mode === 'draw' && this.draftLine) {
         const len = Math.hypot(this.draftLine.x2 - this.draftLine.x1, this.draftLine.y2 - this.draftLine.y1);
         if (len > 0.03) {
@@ -533,8 +753,10 @@ export class PruningCanvas {
             x2: this.draftLine.x2,
             y2: this.draftLine.y2,
             title: `Eigen snoeistreep #${this.cuts.length + 1}`,
-            reason: 'Zelf toegevoegde snoeilijn op de foto. Snoei bij voorkeur schuin (45°) vlak boven een gezond oog of op de takkraag.',
-            tip: 'Gebruik de knop "Verplaatsen" om de lijn nauwkeurig bij te stellen.'
+            reason: 'Zelf toegevoegde snoeilijn op de foto voor een specifieke tak die je wilt wegnemen of inkorten.',
+            howTo: 'Snoei schuin (45°) op ca. 0,5–1 cm boven een gezond, naar buiten wijzend oog of net buiten de verdikte takkraag.',
+            effect: 'De plant vertakt netjes onder de snede naar buiten toe, met minder kans op schimmel door waterafvoer.',
+            tip: 'Gebruik de knop "Verplaatsen" om het begin- of eindpunt van je streep precies bij te stellen.'
           };
           this.cuts.push(newCut);
           this.selectedCutId = newCut.id;
@@ -546,8 +768,41 @@ export class PruningCanvas {
 
       if (this.dragState) {
         this.dragState = null;
-        this.canvas.style.cursor = this.mode === 'edit' ? 'grab' : 'pointer';
+        this._updateCursor();
         this.callbacks.onCutsChanged?.(this.cuts, this.selectedCutId);
+      }
+
+      if (this.panState) {
+        const wasTap = !this.panState.moved;
+        const hitCut = this.panState.hitCut;
+        this.panState = null;
+        this._updateCursor();
+        if (wasTap && hitCut) {
+          this.selectedCutId = hitCut.id;
+          this.callbacks.onSelectCut?.(hitCut);
+          this.render();
+        }
+      }
+
+      // Dubbeltik om snel in/uit te zoomen op een tak (alleen in 'select' modus)
+      if (this.mode === 'select' && e.type === 'pointerup') {
+        const now = Date.now();
+        if (
+          this.lastTapPos &&
+          now - this.lastTapTime < 300 &&
+          Math.hypot(pt.sx - this.lastTapPos.sx, pt.sy - this.lastTapPos.sy) < 28
+        ) {
+          if (this.zoom > 1.25) {
+            this.resetZoom();
+          } else {
+            this.setZoom(2.2, pt.sx, pt.sy);
+          }
+          this.lastTapTime = 0;
+          this.lastTapPos = null;
+        } else {
+          this.lastTapTime = now;
+          this.lastTapPos = { sx: pt.sx, sy: pt.sy };
+        }
       }
     };
 
