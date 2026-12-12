@@ -1,0 +1,725 @@
+/**
+ * SnoeiGids — Botanische snoeidatabase voor Nederlandse & Belgische tuinen.
+ * Bevat snoeistijlen, ideale snoeimaanden, gereedschap, waarschuwingen en
+ * visuele kenmerken voor lokale herkenning.
+ */
+
+export const MONTHS_SHORT = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+export const MONTHS_FULL = [
+  'januari', 'februari', 'maart', 'april', 'mei', 'juni',
+  'juli', 'augustus', 'september', 'oktober', 'november', 'december'
+];
+
+export const CATEGORIES = [
+  { id: 'all', label: 'Alles' },
+  { id: 'fruitboom', label: 'Fruitbomen' },
+  { id: 'struik', label: 'Bloeiende struiken' },
+  { id: 'haag', label: 'Hagen & vorm' },
+  { id: 'sierboom', label: 'Sierbomen' },
+  { id: 'klimplant', label: 'Klimplanten & bes' },
+];
+
+/**
+ * Snoeistijlen die bepalen hoe de beeldanalyse de snoeistrepen plaatst:
+ * - 'fruit_open'    : Open kroon / vaasvorm (waterloten weg, kruisende takken uitdunnen, stamopslag weg)
+ * - 'new_wood_hard' : Terugsnoeien op nieuw hout (duidelijke lage/middelhoge terugsnoeilijn + 45° snedes op hoofdtakken)
+ * - 'old_wood_light': Bloei op oud hout (alleen uitgebloeide bloemen toppen + 1/3 oudste takken onderaan verjongen)
+ * - 'hedge_trapezoid': Trapeziumvormige haag (boven smaller dan onder, zijkanten en bovenkant strak)
+ * - 'subshrub_dome' : Halfheester/kruid (koepelvormig in het groen, NOOIT in het kale hout)
+ * - 'ornamental_min': Minimale vorm- & onderhoudssnoei (dood hout, kruisende takken, licht opkronen)
+ * - 'climber_spur'  : Klimplant/druif/klimroos (zijscheuten terug op 2-3 ogen, hoofdtakken behouden)
+ * - 'berry_cane'    : Bessen/framboos (oude afgedragen stengels tot de grond, jonge scheuten sparen/toppen)
+ */
+
+export const PLANTS = [
+  {
+    id: 'appelboom',
+    name: 'Appelboom',
+    latin: 'Malus domestica',
+    category: 'fruitboom',
+    pruningStyle: 'fruit_open',
+    cutHeightRatio: 0.25,
+    mainMonths: [1, 2, 3], // jan-mrt (wintersnoei)
+    lightMonths: [6, 7, 8], // zomersnoei waterloten
+    avoidMonths: [10, 11], // bladval / nat najaar (schimmel)
+    tools: ['Snoeischaar', 'Takkenschaar', 'Snoeizaag'],
+    angleAdvice: 'Snoei schuin (45°) vlak boven een naar buiten wijzend oog of net buiten de takkraag.',
+    summary: 'Houd het hart van de kroon open zodat zonlicht bij de vruchten komt. Verwijder steil omhoog groeiende waterloten en kruisende takken.',
+    warnings: [
+      'Snoei niet bij matige of strenge vorst (onder -3°C).',
+      'Laat vruchthout (korte gedrongen twijgen met dikke bloemknoppen) zoveel mogelijk staan.',
+      'Snoei nooit meer dan 25–30% van de kroon in één jaar, anders schiet de boom vol waterloten.'
+    ],
+    visualProfile: { shape: 'tree', foliage: 'deciduous_or_bare', flowerHue: null, density: 'medium' },
+    aliases: ['appel', 'malus', 'fruitboom', 'elstar', 'jonagold', 'goudrenet']
+  },
+  {
+    id: 'perenboom',
+    name: 'Perenboom',
+    latin: 'Pyrus communis',
+    category: 'fruitboom',
+    pruningStyle: 'fruit_open',
+    cutHeightRatio: 0.25,
+    mainMonths: [1, 2, 3],
+    lightMonths: [6, 7, 8],
+    avoidMonths: [10, 11],
+    tools: ['Snoeischaar', 'Takkenschaar', 'Snoeizaag'],
+    angleAdvice: 'Snoei rechtstreeks terug op de takkraag bij waterloten; kort zijtakken in boven een naar buiten gericht oog.',
+    summary: 'Perenbomen groeien vaak steiler omhoog dan appelbomen. Kies één duidelijke harttak en leid gesteltakken naar buiten voor licht en lucht.',
+    warnings: [
+      'Verwijder steile scheuten die concurreren met de kop (harttak).',
+      'Niet snoeien tijdens vorst.'
+    ],
+    visualProfile: { shape: 'tree', foliage: 'deciduous_or_bare', flowerHue: null, density: 'medium' },
+    aliases: ['peer', 'pyrus', 'conference', 'doyenne', 'gieser wildeman']
+  },
+  {
+    id: 'boerenhortensia',
+    name: 'Boerenhortensia',
+    latin: 'Hydrangea macrophylla',
+    category: 'struik',
+    pruningStyle: 'old_wood_light',
+    cutHeightRatio: 0.72,
+    mainMonths: [3, 4],
+    lightMonths: [5],
+    avoidMonths: [9, 10, 11, 12, 1, 2],
+    tools: ['Snoeischaar'],
+    angleAdvice: 'Knip alleen de oude, verdorde bloemkop af vlak boven het eerste paar dikke groene knoppen.',
+    summary: 'Bloeit op oud hout! Knip in het voorjaar (na kans op nachtvorst) enkel de oude bloemen weg en haal 1 op de 4 oudste, houtige takken tot de grond weg voor verjonging.',
+    warnings: [
+      'NOOIT de hele struik laag afknippen — dan bloeit hij dit jaar niet!',
+      'Laat de oude bloemen in de winter zitten als natuurlijke vorstbescherming voor de nieuwe knoppen.'
+    ],
+    visualProfile: { shape: 'shrub', foliage: 'leafy', flowerHue: 'pink_blue_dry', density: 'high' },
+    aliases: ['hortensia', 'hydrangea', 'boeren hortensia', 'bolhortensia']
+  },
+  {
+    id: 'pluimhortensia',
+    name: 'Pluimhortensia',
+    latin: 'Hydrangea paniculata',
+    category: 'struik',
+    pruningStyle: 'new_wood_hard',
+    cutHeightRatio: 0.35,
+    mainMonths: [3, 4],
+    lightMonths: [2],
+    avoidMonths: [7, 8, 9, 10],
+    tools: ['Snoeischaar', 'Takkenschaar'],
+    angleAdvice: 'Knip schuin af op ongeveer 1 cm boven een dik knoppenpaar, op 30–50 cm boven de grond.',
+    summary: 'Bloeit op eenjarig (nieuw) hout en mag stevig worden teruggesnoeid voor grote, stevige bloempluimen.',
+    warnings: [
+      'Hoe dieper je snoeit, hoe groter de bloemen (maar iets minder stevige stengels). Voor een stevige struik laat je een houtig gestel van 40–50 cm staan.'
+    ],
+    visualProfile: { shape: 'shrub', foliage: 'leafy', flowerHue: 'white_dry', density: 'medium' },
+    aliases: ['limelight', 'annabelle', 'paniculata', 'pluim hortensia', 'hydrangea arborescens']
+  },
+  {
+    id: 'struikroos',
+    name: 'Rozenstruik (Struikroos)',
+    latin: 'Rosa (tros- & grootbloemig)',
+    category: 'struik',
+    pruningStyle: 'new_wood_hard',
+    cutHeightRatio: 0.32,
+    mainMonths: [3, 4],
+    lightMonths: [6, 7, 8, 9],
+    avoidMonths: [11, 12, 1, 2],
+    tools: ['Scherpe snoeischaar', 'Tuinhandschoenen'],
+    angleAdvice: 'Snoei altijd schuin (45°) weg van een naar buiten wijzend oog, op 3–5 ogen (ca. 15–25 cm) boven de grond.',
+    summary: 'Snoeien in maart (wanneer de forsythia bloeit). Behoud 3 tot 5 krachtige, gezonde hoofdtakken en verwijder dood, dun en naar binnen groeiend hout.',
+    warnings: [
+      'Gebruik een vlijmscherpe bypass-snoeischaar zodat de stengel niet kneust.',
+      'Verwijder wilde scheuten (onder de oculatieknobbel) door ze zo diep mogelijk weg te trekken of snijden.'
+    ],
+    visualProfile: { shape: 'shrub', foliage: 'bare_or_thorny', flowerHue: 'red_pink', density: 'low' },
+    aliases: ['roos', 'rozen', 'rosa', 'trosroos', 'theeroos', 'parkroos']
+  },
+  {
+    id: 'klimroos',
+    name: 'Klimroos',
+    latin: 'Rosa (klimmend)',
+    category: 'klimplant',
+    pruningStyle: 'climber_spur',
+    cutHeightRatio: 0.5,
+    mainMonths: [3, 4],
+    lightMonths: [6, 7, 8],
+    avoidMonths: [11, 12, 1, 2],
+    tools: ['Snoeischaar', 'Handschoenen', 'Binddraad'],
+    angleAdvice: 'Laat de lange hoofdtakken staan en kort alle zijscheuten in tot op 2–3 ogen (ca. 5–10 cm) van de hoofdtak.',
+    summary: 'Leid de lange hoofdtakken zo horizontaal mogelijk (dat geeft veel meer bloemen) en snoei alleen de korte zijtakjes terug.',
+    warnings: [
+      'Knip niet de lange jonge hoofdtakken kort, anders verlies je de klimhoogte.',
+      'Haal elk jaar 1 oude, verhoutte hoofdtak tot onderaan weg als verjonging.'
+    ],
+    visualProfile: { shape: 'climber', foliage: 'leafy', flowerHue: 'red_pink', density: 'medium' },
+    aliases: ['klimrozen', 'rambler', 'leiroos']
+  },
+  {
+    id: 'lavendel',
+    name: 'Lavendel',
+    latin: 'Lavandula angustifolia',
+    category: 'struik',
+    pruningStyle: 'subshrub_dome',
+    cutHeightRatio: 0.55,
+    mainMonths: [3, 4],
+    lightMonths: [8, 9],
+    avoidMonths: [11, 12, 1, 2],
+    tools: ['Snoeischaar', 'Heggenschaar'],
+    angleAdvice: 'Knip in een mooie bolle koepelvorm, maar laat altijd minstens 5–10 cm groen blad boven het kale hout staan.',
+    summary: 'Hoofdsnoei eind maart / begin april (ca. 1/3 terug in het groene deel). Na de bloei in augustus/september enkel de uitgebloeide bloemaren wegknippen.',
+    warnings: [
+      'NOOIT tot in het oude, kale grijze hout snoeien — daar loopt lavendel bijna niet meer op uit!'
+    ],
+    visualProfile: { shape: 'low_shrub', foliage: 'silvery_green', flowerHue: 'purple', density: 'high' },
+    aliases: ['lavandula', 'kruid', 'halfheester']
+  },
+  {
+    id: 'vlinderstruik',
+    name: 'Vlinderstruik',
+    latin: 'Buddleja davidii',
+    category: 'struik',
+    pruningStyle: 'new_wood_hard',
+    cutHeightRatio: 0.30,
+    mainMonths: [3, 4],
+    lightMonths: [7, 8, 9],
+    avoidMonths: [10, 11, 12, 1, 2],
+    tools: ['Snoeischaar', 'Takkenschaar'],
+    angleAdvice: 'Snoei alle takken stevig terug tot 30–50 cm boven de grond, vlak boven een paar jonge groene scheutjes.',
+    summary: 'Een echte zonaanbidder die bloeit op nieuw hout. Zonder stevige voorjaarssnoei wordt de struik hoog, kaal van onderen en geeft hij kleinere bloemen.',
+    warnings: [
+      'Wacht tot na de ergste wintervorst (eind maart / begin april).',
+      'Knip in de zomer uitgebloeide pluimen weg voor een tweede bloei.'
+    ],
+    visualProfile: { shape: 'shrub', foliage: 'silvery_green', flowerHue: 'purple', density: 'medium' },
+    aliases: ['buddleja', 'buddleia', 'vlinder']
+  },
+  {
+    id: 'taxus',
+    name: 'Taxushaag',
+    latin: 'Taxus baccata',
+    category: 'haag',
+    pruningStyle: 'hedge_trapezoid',
+    cutHeightRatio: 0.85,
+    mainMonths: [5, 6, 8, 9],
+    lightMonths: [7],
+    avoidMonths: [11, 12, 1, 2, 3],
+    tools: ['Heggenschaar', 'Snoeischaar'],
+    angleAdvice: 'Snoei in een lichte trapeziumvorm: bovenkant 5–10 cm smaller dan de onderkant, zodat onderaan ook zonlicht komt.',
+    summary: 'Snoei twee keer per jaar: eind mei/juni (voor de langste dag) en eventueel eind augustus/september voor een strak winterbeeld.',
+    warnings: [
+      'Taxus is giftig voor mens en dier — ruim snoeiafval direct op.',
+      'Snoei bij bewolkt weer om verbranding van vers geknipt blad te voorkomen.'
+    ],
+    visualProfile: { shape: 'hedge', foliage: 'dark_evergreen', flowerHue: null, density: 'very_high' },
+    aliases: ['venijnboom', 'conifeer', 'haag']
+  },
+  {
+    id: 'beukenhaag',
+    name: 'Beukenhaag (Groen & Rood)',
+    latin: 'Fagus sylvatica',
+    category: 'haag',
+    pruningStyle: 'hedge_trapezoid',
+    cutHeightRatio: 0.85,
+    mainMonths: [5, 6, 8, 9],
+    lightMonths: [7],
+    avoidMonths: [11, 12, 1, 2, 3],
+    tools: ['Heggenschaar', 'Snoeischaar'],
+    angleAdvice: 'Snoei taps toelopend naar boven (trapezium). Laat de bovenkant pas op gewenste eindhoogte toppen.',
+    summary: 'Snoei vlak voor de langste dag (juni) en nogmaals in augustus/september na de St. Janslot. Zo blijft de haag dicht vertakt tot aan de grond.',
+    warnings: [
+      'Snoei niet in felle zon — jong beukenblad verbrandt snel.',
+      'Ook geschikt voor haagbeuk (Carpinus betulus).'
+    ],
+    visualProfile: { shape: 'hedge', foliage: 'leafy', flowerHue: null, density: 'very_high' },
+    aliases: ['beuk', 'haagbeuk', 'carpinus', 'fagus', 'rode beuk']
+  },
+  {
+    id: 'liguster',
+    name: 'Ligusterhaag',
+    latin: 'Ligustrum ovalifolium',
+    category: 'haag',
+    pruningStyle: 'hedge_trapezoid',
+    cutHeightRatio: 0.82,
+    mainMonths: [5, 6, 7, 8, 9],
+    lightMonths: [4],
+    avoidMonths: [11, 12, 1, 2],
+    tools: ['Heggenschaar'],
+    angleAdvice: 'Houd de haag iets smaller aan de top (trapeziumvorm) en knip jonge uitstekende scheuten strak terug.',
+    summary: 'Snelle groeier die 2 tot 3 keer per seizoen gesnoeid kan worden. Verdraagt zelfs een stevige verjongingssnoei tot in het oude hout.',
+    warnings: [
+      'Snoei niet te laat in het najaar (na september) zodat jonge scheuten kunnen afharden voor de winter.'
+    ],
+    visualProfile: { shape: 'hedge', foliage: 'evergreen', flowerHue: null, density: 'very_high' },
+    aliases: ['ligustrum', 'haag']
+  },
+  {
+    id: 'laurierkers',
+    name: 'Laurierkers (Laurierhaag)',
+    latin: 'Prunus laurocerasus',
+    category: 'haag',
+    pruningStyle: 'hedge_trapezoid',
+    cutHeightRatio: 0.82,
+    mainMonths: [5, 6, 8, 9],
+    lightMonths: [4],
+    avoidMonths: [11, 12, 1, 2],
+    tools: ['Snoeischaar (voorkeur!)', 'Heggenschaar'],
+    angleAdvice: 'Knip bij voorkeur tak voor tak met de snoeischaar om grote bladeren niet doormidden te snijden.',
+    summary: 'Snoei in mei/juni na de bloei en licht bijwerken in augustus/september. Houd de basis breder dan de top.',
+    warnings: [
+      'Een elektrische heggenschaar versnippert het grote blad, wat bruine randen geeft. Met de snoeischaar blijft het blad het mooist.'
+    ],
+    visualProfile: { shape: 'hedge', foliage: 'dark_evergreen', flowerHue: null, density: 'very_high' },
+    aliases: ['laurier', 'prunus', 'portugese laurier']
+  },
+  {
+    id: 'buxus',
+    name: 'Buxus / Japanse hulst',
+    latin: 'Buxus sempervirens / Ilex crenata',
+    category: 'haag',
+    pruningStyle: 'hedge_trapezoid',
+    cutHeightRatio: 0.86,
+    mainMonths: [5, 6, 8, 9],
+    lightMonths: [7],
+    avoidMonths: [10, 11, 12, 1, 2, 3],
+    tools: ['Buxusschaar', 'Scherpe heggenschaar'],
+    angleAdvice: 'Knip strak langs de gewenste bol- of haagvorm bij bewolkt weer.',
+    summary: 'Snoei tweemaal per jaar: eind mei/juni en eind augustus/september. Zorg voor een vlijmscherpe schaar.',
+    warnings: [
+      'Nooit snoeien in de volle zon (verbrandingsgevaar).',
+      'Maak de schaar tussendoor schoon om schimmelziekten (Cylindrocladium) te voorkomen.'
+    ],
+    visualProfile: { shape: 'low_shrub', foliage: 'dark_evergreen', flowerHue: null, density: 'very_high' },
+    aliases: ['ilex', 'japanse hulst', 'vormsnoei', 'bol']
+  },
+  {
+    id: 'kersenboom',
+    name: 'Kersenboom',
+    latin: 'Prunus avium',
+    category: 'fruitboom',
+    pruningStyle: 'fruit_open',
+    cutHeightRatio: 0.28,
+    mainMonths: [7, 8, 9], // Zomersnoei!
+    lightMonths: [6],
+    avoidMonths: [11, 12, 1, 2, 3], // Loodglansziekte!
+    tools: ['Snoeischaar', 'Takkenschaar', 'Snoeizaag'],
+    angleAdvice: 'Snoei na de oogst in de zomer bij droog weer. Zaag alleen echt kruisende, beschadigde of te hoge takken weg.',
+    summary: 'Steenvruchten (kers, pruim) snoei je in de ZOMER direct na de pluk, wanneer de boom voldoende sapstroom heeft om wonden snel te dichten.',
+    warnings: [
+      'NOOIT in de winter snoeien! Dan is de kersenboom zeer vatbaar voor de dodelijke loodglansziekte en bacteriekanker.',
+      'Snoei zo min mogelijk — kersenbomen houden niet van zware snoei.'
+    ],
+    visualProfile: { shape: 'tree', foliage: 'leafy', flowerHue: null, density: 'medium' },
+    aliases: ['kers', 'zoete kers', 'zure kers', 'morel', 'steenvrucht']
+  },
+  {
+    id: 'pruimenboom',
+    name: 'Pruimenboom',
+    latin: 'Prunus domestica',
+    category: 'fruitboom',
+    pruningStyle: 'fruit_open',
+    cutHeightRatio: 0.28,
+    mainMonths: [7, 8, 9],
+    lightMonths: [5, 6],
+    avoidMonths: [11, 12, 1, 2, 3],
+    tools: ['Snoeischaar', 'Takkenschaar', 'Snoeizaag'],
+    angleAdvice: 'Snoei in de nazomer (augustus/september) bij droog weer. Dun kruisende takken uit voor een luchtige kroon.',
+    summary: 'Net als de kers is de pruim een steenvrucht: snoei na de oogst om schimmelinfecties te vermijden en snoei terughoudend.',
+    warnings: [
+      'Vermijd wintersnoei vanwege kans op loodglansziekte en gomvorming.',
+      'Verwijder wortelopslag aan de voet van de stam.'
+    ],
+    visualProfile: { shape: 'tree', foliage: 'leafy', flowerHue: null, density: 'medium' },
+    aliases: ['pruim', 'opal', 'victoria', 'reine claude']
+  },
+  {
+    id: 'druif',
+    name: 'Druif (Wijnstok)',
+    latin: 'Vitis vinifera',
+    category: 'klimplant',
+    pruningStyle: 'climber_spur',
+    cutHeightRatio: 0.45,
+    mainMonths: [12, 1], // Vroege winter!
+    lightMonths: [6, 7, 8], // Zomersnoei toppen
+    avoidMonths: [2, 3, 4], // Bloeden!
+    tools: ['Snoeischaar'],
+    angleAdvice: 'Kort in december/januari alle eenjarige zijscheuten in tot 2–3 ogen vanaf de gesteltakken.',
+    summary: 'Hoofdsnoei in december of uiterlijk half januari (voor de sapstroom!). In de zomer de scheuten 2 bladeren na elke druiventros toppen.',
+    warnings: [
+      'NIET snoeien tussen februari en april — de druif gaat dan hevig "bloeden" (sapverlies) wat de plant verzwakt!'
+    ],
+    visualProfile: { shape: 'climber', foliage: 'leafy', flowerHue: null, density: 'medium' },
+    aliases: ['druivenrank', 'wijnstok', 'vitis', 'boskoop glory']
+  },
+  {
+    id: 'vijgenboom',
+    name: 'Vijgenboom',
+    latin: 'Ficus carica',
+    category: 'fruitboom',
+    pruningStyle: 'fruit_open',
+    cutHeightRatio: 0.35,
+    mainMonths: [3, 4],
+    lightMonths: [6, 7],
+    avoidMonths: [11, 12, 1, 2],
+    tools: ['Snoeischaar', 'Takkenschaar', 'Handschoenen'],
+    angleAdvice: 'Snoei oude, kale of te lange takken terug boven een jong zijscheutje; spaar takken met kleine overwinterde vijgjes.',
+    summary: 'Snoei in het vroege voorjaar zodra strenge vorst voorbij is. Houd de kroon open en top lange zomerscheuten in juni op 5 bladeren.',
+    warnings: [
+      'Het witte melksap van de vijg kan huidirritatie veroorzaken (vooral in zonlicht) — draag handschoenen!'
+    ],
+    visualProfile: { shape: 'tree', foliage: 'leafy', flowerHue: null, density: 'medium' },
+    aliases: ['vijg', 'ficus', 'mediterraan']
+  },
+  {
+    id: 'olijfboom',
+    name: 'Olijfboom',
+    latin: 'Olea europaea',
+    category: 'sierboom',
+    pruningStyle: 'fruit_open',
+    cutHeightRatio: 0.30,
+    mainMonths: [4, 5],
+    lightMonths: [6, 7, 8],
+    avoidMonths: [10, 11, 12, 1, 2, 3],
+    tools: ['Snoeischaar'],
+    angleAdvice: 'Dun de binnenkant van de bolkroon licht uit en knip te ver uitstekende scheuten terug in vorm.',
+    summary: 'Snoei in april/mei (na de nachtvorst) om de kroon compact en luchtig te houden. Verwijder stamopslag langs de stam.',
+    warnings: [
+      'Snoei nooit in het najaar of de winter, dat vermindert de winterhardheid.'
+    ],
+    visualProfile: { shape: 'tree', foliage: 'silvery_green', flowerHue: null, density: 'high' },
+    aliases: ['olijf', 'olea', 'kuipplant']
+  },
+  {
+    id: 'japanse-esdoorn',
+    name: 'Japanse esdoorn',
+    latin: 'Acer palmatum',
+    category: 'sierboom',
+    pruningStyle: 'ornamental_min',
+    cutHeightRatio: 0.20,
+    mainMonths: [7, 8, 9, 10, 11],
+    lightMonths: [6, 12],
+    avoidMonths: [1, 2, 3, 4], // ABC-boom: bloedt in voorjaar!
+    tools: ['Scherpe snoeischaar'],
+    angleAdvice: 'Snoei minimaal! Haal alleen dode twijgen, tegen elkaar schurende takken en storende lage scheuten weg.',
+    summary: 'Een Japanse esdoorn heeft van nature een prachtige schilderachtige vorm en heeft nauwelijks snoei nodig. Alleen bijsturen in de zomer of late herfst.',
+    warnings: [
+      'ABC-boom (Acer): NIET snoeien tussen januari en april! De sapstroom komt extreem vroeg op gang waardoor de boom dood kan bloeden.'
+    ],
+    visualProfile: { shape: 'tree', foliage: 'red_or_leafy', flowerHue: null, density: 'medium' },
+    aliases: ['esdoorn', 'acer', 'palmatum', 'rode esdoorn']
+  },
+  {
+    id: 'magnolia',
+    name: 'Magnolia (Beverboom)',
+    latin: 'Magnolia × soulangeana / stellata',
+    category: 'sierboom',
+    pruningStyle: 'ornamental_min',
+    cutHeightRatio: 0.22,
+    mainMonths: [5, 6],
+    lightMonths: [7],
+    avoidMonths: [10, 11, 12, 1, 2, 3],
+    tools: ['Snoeischaar', 'Snoeizaag'],
+    angleAdvice: 'Snoei alleen direct na de bloei (mei/juni). Haal dood hout en kruisende takken weg; kort nooit lukraak toppen in.',
+    summary: 'Magnolia verdraagt zware snoei slecht (maakt dan lelijke rechtopstaande waterloten). Snoei enkel corrigerend vlak na de bloei.',
+    warnings: [
+      'Snoei nooit in de winter of het vroege voorjaar: dan knip je alle harige bloemknoppen weg.'
+    ],
+    visualProfile: { shape: 'tree', foliage: 'leafy', flowerHue: 'pink_white', density: 'medium' },
+    aliases: ['beverboom', 'tulpenboom', 'ster-magnolia']
+  },
+  {
+    id: 'forsythia',
+    name: 'Forsythia (Chinees klokje)',
+    latin: 'Forsythia × intermedia',
+    category: 'struik',
+    pruningStyle: 'old_wood_light',
+    cutHeightRatio: 0.65,
+    mainMonths: [4, 5],
+    lightMonths: [6],
+    avoidMonths: [9, 10, 11, 12, 1, 2, 3],
+    tools: ['Snoeischaar', 'Takkenschaar'],
+    angleAdvice: 'Direct na de gele bloei (april/mei) de oudste, dikste takken (ca. 1/3) laag bij de grond wegknippen en uitgebloeide scheuten licht inkorten.',
+    summary: 'Bloeit in het vroege voorjaar op oud hout. Door direct na de bloei te verjongen, vormt de struik nieuwe takken die volgend voorjaar uitbundig bloeien.',
+    warnings: [
+      'Knip niet als een strakke haag in de herfst of winter — dan blijft de gele bloei weg!'
+    ],
+    visualProfile: { shape: 'shrub', foliage: 'leafy', flowerHue: 'yellow', density: 'medium' },
+    aliases: ['chinees klokje', 'geel']
+  },
+  {
+    id: 'sering',
+    name: 'Sering',
+    latin: 'Syringa vulgaris',
+    category: 'struik',
+    pruningStyle: 'old_wood_light',
+    cutHeightRatio: 0.72,
+    mainMonths: [5, 6],
+    lightMonths: [7],
+    avoidMonths: [10, 11, 12, 1, 2, 3, 4],
+    tools: ['Snoeischaar', 'Takkenschaar'],
+    angleAdvice: 'Knip direct na de bloei de uitgebloeide bloemtrossen weg tot boven het eerste paar knoppen en verwijder wilde wortelopslag.',
+    summary: 'Bloeit op overjarig hout. Verwijder na de bloei oude bloemen (zodat energie niet naar zaad gaat) en dun jaarlijks 1–2 zeer oude stammen uit.',
+    warnings: [
+      'Niet in de winter snoeien, anders verlies je de bloemen van komend jaar.'
+    ],
+    visualProfile: { shape: 'shrub', foliage: 'leafy', flowerHue: 'purple', density: 'medium' },
+    aliases: ['syringa', 'dwergsering']
+  },
+  {
+    id: 'framboos-herfst',
+    name: 'Herfstframboos',
+    latin: 'Rubus idaeus (herfstdragend)',
+    category: 'klimplant',
+    pruningStyle: 'new_wood_hard',
+    cutHeightRatio: 0.12,
+    mainMonths: [2, 3],
+    lightMonths: [12, 1],
+    avoidMonths: [5, 6, 7, 8, 9],
+    tools: ['Snoeischaar', 'Handschoenen'],
+    angleAdvice: 'Knip in februari/maart ALLE stengels tot ca. 5–10 cm boven de grond af.',
+    summary: 'Herfstframbozen (zoals Autumn Bliss / Polka) dragen vrucht op eenjarig hout. Geheel terugsnoeien in de late winter geeft de sterkste nieuwe scheuten.',
+    warnings: [
+      'Heb je een ZOMERframboos? Knip dan alleen de bruine, afgedragen stengels weg en laat de groene jonge scheuten staan!'
+    ],
+    visualProfile: { shape: 'shrub', foliage: 'bare_or_thorny', flowerHue: null, density: 'low' },
+    aliases: ['framboos', 'frambozen', 'rubus', 'bessen']
+  },
+  {
+    id: 'blauwe-bes',
+    name: 'Blauwe bes',
+    latin: 'Vaccinium corymbosum',
+    category: 'klimplant',
+    pruningStyle: 'old_wood_light',
+    cutHeightRatio: 0.68,
+    mainMonths: [2, 3],
+    lightMonths: [1],
+    avoidMonths: [5, 6, 7, 8, 9],
+    tools: ['Snoeischaar'],
+    angleAdvice: 'Haal elk jaar de 2 oudste, dikke, grijze takken laag bij de grond weg en verwijder laag hangende of kruisende twijgjes.',
+    summary: 'De mooiste bessen groeien op 2- en 3-jarige takken. Door jaarlijks de oudste takken weg te nemen blijft de struik jong en productief.',
+    warnings: [
+      'Snoei de eerste 3 jaar na aanplant nauwelijks; laat de struik eerst een stevig gestel vormen.'
+    ],
+    visualProfile: { shape: 'shrub', foliage: 'leafy', flowerHue: null, density: 'medium' },
+    aliases: ['bosbes', 'vaccinium', 'bessenstruik']
+  },
+  {
+    id: 'clematis',
+    name: 'Clematis (Zomerbloeiend)',
+    latin: 'Clematis (Snoeiklasse 3)',
+    category: 'klimplant',
+    pruningStyle: 'new_wood_hard',
+    cutHeightRatio: 0.25,
+    mainMonths: [2, 3],
+    lightMonths: [4],
+    avoidMonths: [6, 7, 8, 9],
+    tools: ['Snoeischaar'],
+    angleAdvice: 'Snoei alle stengels in februari/maart terug tot ca. 25–40 cm boven de grond, vlak boven een paar gezonde knoppen.',
+    summary: 'Zomerbloeiende clematissen (zoals Jackmanii, Viticella) bloeien op nieuw hout en blijven door stevige snoei van onder tot boven vol bloemen.',
+    warnings: [
+      'Let op: Voorjaarsbloeiende clematis (zoals Clematis montana / armandii) NIET zo laag terugsnoeien, alleen licht uitdunnen direct na de bloei!'
+    ],
+    visualProfile: { shape: 'climber', foliage: 'leafy', flowerHue: 'purple', density: 'medium' },
+    aliases: ['bosrank', 'klimplant', 'viticella', 'jackmanii']
+  },
+  {
+    id: 'krentenboompje',
+    name: 'Krentenboompje',
+    latin: 'Amelanchier lamarckii',
+    category: 'sierboom',
+    pruningStyle: 'ornamental_min',
+    cutHeightRatio: 0.25,
+    mainMonths: [2, 3],
+    lightMonths: [6, 7, 8],
+    avoidMonths: [10, 11],
+    tools: ['Snoeischaar', 'Takkenschaar'],
+    angleAdvice: 'Haal alleen kruisende takken in het hart en te lage onderste scheuten weg; behoud de natuurlijke meerstammige vorm.',
+    summary: 'Prachtige meerstammige sierboom/struik die weinig snoei vereist. Enkel licht uitdunnen om het mooie silhouet te benadrukken.',
+    warnings: [
+      'Knip niet als een bol of blok — dan verliest het krentenboompje zijn sierlijke groeiwijze.'
+    ],
+    visualProfile: { shape: 'tree', foliage: 'leafy', flowerHue: 'white_dry', density: 'medium' },
+    aliases: ['amelanchier', 'meerstammig']
+  },
+  {
+    id: 'knotwilg',
+    name: 'Knotwilg',
+    latin: 'Salix alba',
+    category: 'sierboom',
+    pruningStyle: 'new_wood_hard',
+    cutHeightRatio: 0.45,
+    mainMonths: [12, 1, 2, 3],
+    lightMonths: [11],
+    avoidMonths: [4, 5, 6, 7, 8, 9],
+    tools: ['Snoeizaag', 'Takkenschaar'],
+    angleAdvice: 'Zaag alle takken (tenen) om de 2–3 jaar terug tot vlak boven de knot (laat een stompje van 3–5 cm staan).',
+    summary: 'Knotten gebeurt in de rustperiode (november t/m maart). Zo blijft de knot gezond en scheurt de stam niet uit door zware takken.',
+    warnings: [
+      'Zaag niet diep in de oude knot zelf, maar net erboven.',
+      'Controleer op broedende vogels vanaf maart.'
+    ],
+    visualProfile: { shape: 'tree', foliage: 'bare_or_thorny', flowerHue: null, density: 'medium' },
+    aliases: ['wilg', 'salix', 'knotten']
+  }
+];
+
+/**
+ * Custom fallback templates voor wanneer de gebruiker een eigen plantnaam intypt.
+ */
+export const CUSTOM_STYLES = [
+  {
+    id: 'fruit_open',
+    label: 'Fruitboom (open kroon)',
+    desc: 'Waterloten weg, kruisende takken uitdunnen, licht in de kroon',
+    mainMonths: [1, 2, 3],
+    lightMonths: [6, 7, 8],
+    avoidMonths: [10, 11],
+    tools: ['Snoeischaar', 'Takkenschaar', 'Snoeizaag'],
+    angleAdvice: 'Snoei schuin (45°) boven een naar buiten wijzend oog of net buiten de takkraag.',
+    summary: 'Houd de kroon luchtig en open. Verwijder steile waterloten, kruisende takken en dood hout.',
+    warnings: ['Snoei bij voorkeur niet tijdens vorst. Voor steenvruchten (kers/pruim) kies je zomersnoei.'],
+    cutHeightRatio: 0.26
+  },
+  {
+    id: 'new_wood_hard',
+    label: 'Struik (bloei op nieuw hout)',
+    desc: 'Stevig terugsnoeien in het voorjaar voor sterke bloei',
+    mainMonths: [3, 4],
+    lightMonths: [7, 8],
+    avoidMonths: [11, 12, 1, 2],
+    tools: ['Snoeischaar', 'Takkenschaar'],
+    angleAdvice: 'Snoei alle hoofdtakken terug op 30–50 cm hoogte, vlak boven een gezond knoppenpaar.',
+    summary: 'Struiken die in de zomer op nieuw hout bloeien worden in het voorjaar (maart/april) stevig teruggesnoeid.',
+    warnings: ['Wacht tot de kans op strenge vorst voorbij is.'],
+    cutHeightRatio: 0.34
+  },
+  {
+    id: 'old_wood_light',
+    label: 'Struik (bloei op oud hout)',
+    desc: 'Voorzichtig: alleen oude bloemen & 1/3 oudste takken',
+    mainMonths: [4, 5],
+    lightMonths: [6],
+    avoidMonths: [10, 11, 12, 1, 2, 3],
+    tools: ['Snoeischaar'],
+    angleAdvice: 'Knip uitgebloeide bloemen af vlak boven jonge knoppen en neem 20–30% oudste takken laag weg.',
+    summary: 'Struiken die op oud hout bloeien worden direct na de bloei (of bij hortensia in het voorjaar) licht gesnoeid.',
+    warnings: ['Nooit helemaal kort afknippen, anders verlies je de bloei!'],
+    cutHeightRatio: 0.72
+  },
+  {
+    id: 'hedge_trapezoid',
+    label: 'Haag / Vormsnoei',
+    desc: 'Strakke trapeziumvorm (boven smaller dan onder)',
+    mainMonths: [5, 6, 8, 9],
+    lightMonths: [7],
+    avoidMonths: [11, 12, 1, 2, 3],
+    tools: ['Heggenschaar', 'Snoeischaar'],
+    angleAdvice: 'Snoei de haag iets taps toelopend naar boven zodat ook de onderkant voldoende zonlicht krijgt.',
+    summary: 'Snoei tweemaal per jaar (mei/juni en augustus/september) bij bewolkt weer.',
+    warnings: ['Snoei niet in felle zon om bladverbranding te voorkomen.'],
+    cutHeightRatio: 0.85
+  },
+  {
+    id: 'subshrub_dome',
+    label: 'Halfheester / Kruid (zoals lavendel)',
+    desc: 'Koepelvormig snoeien in het groen, niet in kaal hout',
+    mainMonths: [3, 4],
+    lightMonths: [8, 9],
+    avoidMonths: [11, 12, 1, 2],
+    tools: ['Snoeischaar', 'Heggenschaar'],
+    angleAdvice: 'Knip ca. 1/3 van het groene deel koepelvormig terug en blijf boven het kale hout.',
+    summary: 'Houd de plant compact door jaarlijks in het voorjaar in het groene deel te snoeien.',
+    warnings: ['Snoei niet tot in het oude, kale hout.'],
+    cutHeightRatio: 0.56
+  },
+  {
+    id: 'ornamental_min',
+    label: 'Sierboom (minimale snoei)',
+    desc: 'Natuurlijke vorm behouden, alleen dood/kruisend hout',
+    mainMonths: [6, 7, 8, 9],
+    lightMonths: [5, 10],
+    avoidMonths: [1, 2, 3],
+    tools: ['Snoeischaar', 'Snoeizaag'],
+    angleAdvice: 'Snoei spaarzaam en verwijder alleen dode, schurende of te laag hangende takken.',
+    summary: 'Behoud de natuurlijke kroonvorm en grijp alleen corrigerend in.',
+    warnings: ['Let op bij bloeders (esdoorn, berk, notenboom): nooit in het vroege voorjaar snoeien.'],
+    cutHeightRatio: 0.22
+  }
+];
+
+export function createCustomPlant(name, styleId = 'new_wood_hard') {
+  const tpl = CUSTOM_STYLES.find(s => s.id === styleId) || CUSTOM_STYLES[1];
+  return {
+    id: `custom_${styleId}`,
+    name: name.trim() || 'Eigen plant',
+    latin: `Aangepaste invoer · ${tpl.label}`,
+    category: 'custom',
+    pruningStyle: tpl.id,
+    cutHeightRatio: tpl.cutHeightRatio,
+    mainMonths: tpl.mainMonths,
+    lightMonths: tpl.lightMonths,
+    avoidMonths: tpl.avoidMonths,
+    tools: tpl.tools,
+    angleAdvice: tpl.angleAdvice,
+    summary: tpl.summary,
+    warnings: tpl.warnings,
+    visualProfile: { shape: 'shrub', foliage: 'leafy', flowerHue: null, density: 'medium' },
+    aliases: []
+  };
+}
+
+/**
+ * Evalueer of een gekozen maand geschikt is om deze plant te snoeien.
+ * @param {object} plant
+ * @param {number} month 1..12
+ */
+export function evaluateSeasonStatus(plant, month) {
+  if (plant.mainMonths.includes(month)) {
+    return {
+      level: 'ideal',
+      badge: 'Ideale snoeitijd',
+      message: `${capitalize(MONTHS_FULL[month - 1])} is een perfecte maand voor de hoofdsnoei van de ${plant.name.toLowerCase()}.`
+    };
+  }
+  if (plant.lightMonths.includes(month)) {
+    return {
+      level: 'light',
+      badge: 'Lichte onderhoudssnoei',
+      message: `In ${MONTHS_FULL[month - 1]} kun je licht bijsturen (bijv. uitgebloeide toppen of waterloten). Voor de hoofdsnoei wacht je tot ${formatMonthList(plant.mainMonths)}.`
+    };
+  }
+  if (plant.avoidMonths.includes(month)) {
+    return {
+      level: 'avoid',
+      badge: 'Liever wachten',
+      message: `${capitalize(MONTHS_FULL[month - 1])} wordt afgeraden voor de ${plant.name.toLowerCase()}. Beste hoofdsnoei: ${formatMonthList(plant.mainMonths)}. (De strepen tonen alvast hoe je straks snoeit.)`
+    };
+  }
+  return {
+    level: 'neutral',
+    badge: 'Beperkt geschikt',
+    message: `Alleen dood of beschadigd hout wegnemen in ${MONTHS_FULL[month - 1]}. Beste snoeiperiode: ${formatMonthList(plant.mainMonths)}.`
+  };
+}
+
+export function formatMonthList(months) {
+  if (!months || !months.length) return '';
+  const names = months.map(m => MONTHS_FULL[m - 1]);
+  if (names.length === 1) return names[0];
+  if (names.length === 2) return `${names[0]} en ${names[1]}`;
+  return `${names.slice(0, -1).join(', ')} en ${names[names.length - 1]}`;
+}
+
+export function searchPlants(query, category = 'all') {
+  const q = (query || '').trim().toLowerCase();
+  return PLANTS.filter(p => {
+    if (category !== 'all' && p.category !== category) return false;
+    if (!q) return true;
+    return (
+      p.name.toLowerCase().includes(q) ||
+      p.latin.toLowerCase().includes(q) ||
+      p.aliases.some(a => a.toLowerCase().includes(q))
+    );
+  });
+}
+
+function capitalize(str) {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
