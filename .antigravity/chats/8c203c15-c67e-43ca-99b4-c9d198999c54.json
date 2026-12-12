@@ -76,6 +76,18 @@
       "created_at": "2026-12-12T08:16:41.025Z",
       "sender": "macOS",
       "is_cancelled": false
+    },
+    {
+      "id": "9bcd3612-e00c-4571-8b45-ed62acd98346",
+      "role": "user",
+      "content": "ziet er nooi uit, kun je de bibliotheek al uitbreiden met diverse bessenstruiken ook de kiwibes en gewone kiwi",
+      "status": "pending",
+      "model": "gemini-4-neon-high",
+      "client_type": "gemini-bridge",
+      "parent_message_id": null,
+      "created_at": "2026-12-12T08:18:42.687Z",
+      "sender": "ios",
+      "is_cancelled": false
     }
   ]
 }
