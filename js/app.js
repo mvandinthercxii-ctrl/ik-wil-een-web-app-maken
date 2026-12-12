@@ -238,6 +238,10 @@ async function handleLoadedImage(img, forcedPlantId = null) {
   renderPlantList();
   recomputePruningPlan();
   renderAdvicePanel();
+
+  if (window.innerWidth <= 960) {
+    el.editorStage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 function recomputePruningPlan() {
@@ -674,7 +678,13 @@ function bindEvents() {
     const btn = e.target.closest('.plant-item');
     if (!btn) return;
     const found = PLANTS.find(p => p.id === btn.dataset.plantId);
-    if (found) selectPlant(found);
+    if (found) {
+      selectPlant(found);
+      if (state.image && window.innerWidth <= 960) {
+        el.editorStage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast(`Snoeistrepen bijgewerkt voor ${found.name}`);
+      }
+    }
   });
 
   // Eigen plant ingeven

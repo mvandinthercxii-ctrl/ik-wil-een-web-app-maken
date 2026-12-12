@@ -385,6 +385,9 @@ export class PruningCanvas {
   _hitTest(pt) {
     const w = this.cssWidth || 600;
     const h = this.cssHeight || 450;
+    const isTouch = window.matchMedia?.('(pointer: coarse)').matches;
+    const handleRadius = isTouch ? 26 : 18;
+    const lineRadius = isTouch ? 28 : 22;
 
     // 1. Check handvatten in edit-modus
     if (this.mode === 'edit') {
@@ -398,7 +401,7 @@ export class PruningCanvas {
           handles.push({ part: 'ctrl', x: c.cx * w, y: c.cy * h });
         }
         for (const hdl of handles) {
-          if (Math.hypot(pt.px - hdl.x, pt.py - hdl.y) <= 18) {
+          if (Math.hypot(pt.px - hdl.x, pt.py - hdl.y) <= handleRadius) {
             return { cut: c, part: hdl.part };
           }
         }
@@ -407,11 +410,11 @@ export class PruningCanvas {
 
     // 2. Check nummer-badges en lijnsegmenten
     let best = null;
-    let bestDist = 22;
+    let bestDist = lineRadius;
     for (const c of this.cuts) {
       // Badge bij x2, y2
       const bd = Math.hypot(pt.px - c.x2 * w, pt.py - c.y2 * h);
-      if (bd < 20) return { cut: c, part: 'body' };
+      if (bd < handleRadius) return { cut: c, part: 'body' };
 
       const d = this._distToCut(pt.px, pt.py, c, w, h);
       if (d < bestDist) {
