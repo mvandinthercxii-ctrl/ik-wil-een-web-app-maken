@@ -88,6 +88,18 @@
       "created_at": "2026-12-12T08:18:42.687Z",
       "sender": "ios",
       "is_cancelled": false
+    },
+    {
+      "id": "9ac5c341-1ca4-4351-bf58-8ed2c0b0688b",
+      "role": "agent",
+      "content": "De plantenbibliotheek is uitgebreid naar **41 soorten**, inclusief een eigen categorie **Bessenstruiken**, de **kiwibes** en de **gewone kiwi**!\n\n👉 **Bekijk de bijgewerkte app direct hier:** https://antigravity.luch.dev/site/b5e4e010-5588-42df-909e-37268bb5d6f0/3f157265d931fbda34945fe2/\n\n### Nieuw toegevoegd ([plants.js](file:///home/agent/workspace/js/plants.js), [analyzer.js](file:///home/agent/workspace/js/analyzer.js), [app.js](file:///home/agent/workspace/js/app.js))\n- **Kiwi & Kiwibes** (onder *Klimplanten & kiwi* én direct vindbaar op `kiwi` / `minikiwi`):\n  - **Kiwibes** (*Actinidia arguta*) — vroege wintersnoei (dec–jan) + belangrijke zomersnoei (jun–aug) en duidelijke waarschuwing tegen bloeden in feb–apr.\n  - **Gewone kiwi** (*Actinidia deliciosa*) — gesteltakken behouden, zijscheuten terugzetten en zomersnoei tegen woekerende ranken (met bloedgevaar-waarschuwing).\n- **Nieuwe categorie *Bessenstruiken* (14 soorten)**:\n  - **Zomerframboos** (apart van **Herfstframboos**, zodat je precies ziet dat oude bruine stengels weg moeten en jonge groene scheuten blijven staan!)\n  - **Rode & witte bes (Aalbes)**, **Zwarte bes (Cassis)**, **Kruisbes (Klapbes)**, **Jostabes**\n  - **Blauwe bes**, **Braam (Doornloze braam)**, **Taybes / Loganbes**\n  - **Honingbes (Haskap)**, **Vlierbes**, **Gojibes**, **Appelbes (Aronia)** en **Duindoorn**\n- **Speciale snoeistijl voor stengelbessen (`berry_cane`)**:\n  - Voor o.a. **zwarte bes, zomerframboos, braam, taybes en jostabes** plaatst de app nu gerichte **lage verjongingsstrepen vlak bij de grond** op de oudste/afgedragen stengels — mét een bijbehorend 4-stappenplan zodat je de jonge vruchtdragende scheuten per ongeluk niet wegknipt.\n\nZijn er nog meer specifieke fruit-, bessen- of tuinplanten die je graag in de bibliotheek wilt hebben?",
+      "status": "completed",
+      "model": "gemini-4-neon-high",
+      "client_type": "gemini-bridge",
+      "parent_message_id": "9bcd3612-e00c-4571-8b45-ed62acd98346",
+      "created_at": "2026-12-12T08:20:36.177Z",
+      "sender": "macOS",
+      "is_cancelled": false
     }
   ]
 }
