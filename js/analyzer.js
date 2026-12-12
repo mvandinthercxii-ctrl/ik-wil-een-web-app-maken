@@ -647,8 +647,10 @@ export function generatePruningPlan(analysis, plant, options = {}) {
           x2: clamp(p.x + halfSpan, 0.05, 0.95),
           y2: cutY - 0.018,
           title: idx === 0 ? 'Hoogste waterlot verwijderen' : 'Steile topscheut inkorten',
-          reason: 'Steil omhoog groeiende waterloten nemen veel licht weg en geven nauwelijks vrucht. Snoei schuin af vlak boven de basis of boven een naar buiten gericht oog.',
-          tip: 'Knip in een hoek van 45° zodat regenwater van de knop afloopt.'
+          reason: 'Steil omhoog groeiende waterloten zijn snelgroeiende, gladde scheuten die zonlicht uit de kroon wegnemen en nauwelijks vrucht geven.',
+          howTo: 'Volg de steile scheut omlaag tot aan de dikkere gesteltak en knip hem vlak buiten de verdikte takkraag weg, of zet hem in een hoek van 45° terug boven een naar buiten wijzend oog.',
+          effect: 'De boom stuurt zijn groeikracht naar de zijwaartse vruchttakken, waardoor meer zonlicht bij het fruit komt.',
+          tip: 'Zoom gerust in op de foto om de vertakking onder de rode streep goed te bekijken.'
         });
       });
 
@@ -660,8 +662,10 @@ export function generatePruningPlan(analysis, plant, options = {}) {
         x2: clamp(centerX + bw * 0.09, 0.08, 0.92),
         y2: clamp(crownMidY + bh * 0.06, 0.15, 0.85),
         title: 'Kruisende tak in het hart uitdunnen',
-        reason: 'Houd het centrum van de kroon luchtig ("een duif moet erdoorheen kunnen vliegen"). Verwijder takken die naar binnen groeien of tegen elkaar schuren.',
-        tip: 'Zaag vlak buiten de verdikte takkraag, niet strak in de hoofdstam.'
+        reason: 'Takken die naar binnen groeien of tegen elkaar aan schuren maken het hart te dicht, houden zon tegen en kunnen schuurwonden en schimmels veroorzaken.',
+        howTo: 'Kies de zwakste of meest naar binnen groeiende tak van het kruisende paar en zaag/knip die net buiten de takkraag (het verdikte randje bij de aanhechting) weg.',
+        effect: 'Je krijgt een open, luchtige kroon ("een duif moet erdoorheen kunnen vliegen") waardoor bladeren sneller opdrogen na regen.',
+        tip: 'Zaag dikkere takken (>3 cm) in 2 stappen zodat de bast niet inscheurt.'
       });
 
       // 5. Uitstekende zijtak links of rechts in balans brengen
@@ -673,8 +677,10 @@ export function generatePruningPlan(analysis, plant, options = {}) {
           x2: clamp(spreadR + 0.04, 0.12, 0.95),
           y2: clamp(crownMidY + bh * 0.08, 0.2, 0.85),
           title: 'Te lange zijtak terugzetten',
-          reason: 'Breng de kroon in balans door te ver uitstekende zijtakken in te korten tot op een gezonde zijscheut.',
-          tip: 'Spaar korte, dikke vruchttwijgjes langs de gesteltak.'
+          reason: 'Zijtakken die te ver uitwaaieren kunnen doorbuigen onder het gewicht van vruchten en maken de kroon uit balans.',
+          howTo: 'Kort de tak schuin in (45°) vlak boven een gezonde zijtak of knop die licht naar buiten en omhoog wijst.',
+          effect: 'De kroon blijft stevig, compact en goed plukbaar.',
+          tip: 'Spaar korte, dikke vruchttwijgjes met ronde bloemknoppen langs de gesteltak.'
         });
       }
 
@@ -686,8 +692,10 @@ export function generatePruningPlan(analysis, plant, options = {}) {
         x2: clamp(trunkX + bw * 0.14, 0.1, 0.92),
         y2: clamp(crownBaseY + bh * 0.09, 0.38, 0.94),
         title: 'Lage opslag & afhangende twijgen weg',
-        reason: 'Verwijder lage scheuten langs de stam en takken die te ver omlaag hangen zodat energie naar de vruchtkroon gaat.',
-        tip: 'Knip stamopslag zo vlak mogelijk bij de stam weg.'
+        reason: 'Wortel- en stamopslag onder de kroon (en takken die bijna de grond raken) slurpen onnodig voeding weg en belemmeren het maaien.',
+        howTo: 'Knip jonge scheuten zo vlak mogelijk langs de stam weg; haal afhangende onderste twijgen terug op een omhoog wijzende zijscheut.',
+        effect: 'Alle sapstroom gaat naar de vruchtkroon en de stam blijft droog en gezond.',
+        tip: 'Trek wilde wortelopslag bij de grond indien mogelijk voorzichtig los tot op de wortel.'
       });
 
       // Verwijderzone boven de ideale kroon
@@ -720,7 +728,9 @@ export function generatePruningPlan(analysis, plant, options = {}) {
         x2: clamp(xMax - bw * 0.04, 0.55, 0.95),
         y2: clamp(cutY + bh * 0.03, 0.15, 0.92),
         title: 'Hoofd-terugsnoeilijn (bloei op nieuw hout)',
-        reason: `Snoei alle hoofdtakken terug tot ongeveer deze hoogte (${Math.round(effectiveHeightFromBottom * 100)}% van de huidige struikhoogte). De ${plant.name.toLowerCase()} vormt hierop krachtige nieuwe bloeischeuten.`,
+        reason: `De ${plant.name.toLowerCase()} bloeit op takken die dit voorjaar nieuw uitlopen. Door terug te snoeien tot ongeveer ${Math.round(effectiveHeightFromBottom * 100)}% van de huidige hoogte verjongt de struik volledig.`,
+        howTo: 'Gebruik deze rode boog als richtlijn voor de eindhoogte en knip elke hoofdtak afzonderlijk schuin af vlak boven een dik knoppenpaar of naar buiten wijzend oog.',
+        effect: 'Je krijgt stevige nieuwe scheuten vanaf onderuit en aanzienlijk grotere, rijkere bloemen.',
         tip: plant.angleAdvice
       });
 
@@ -736,8 +746,10 @@ export function generatePruningPlan(analysis, plant, options = {}) {
           x2: clamp(st.x + span, 0.05, 0.95),
           y2: clamp(cutY - tilt, 0.1, 0.94),
           title: `Hoofdtak ${idx + 1} schuin afknippen (45°)`,
-          reason: 'Knip deze tak schuin af op ca. 0,5–1 cm boven een gezond, naar buiten wijzend oog of knoppenpaar.',
-          tip: 'Houd de snoeischaar schuin zodat regenwater van de knop wegloopt.'
+          reason: 'Door elke stevige hoofdtak apart boven een goed oog in te korten stuur je precies waar de nieuwe bloeitakken heen groeien.',
+          howTo: 'Zoek op deze tak een gezond oog dat naar de buitenkant van de struik wijst. Knip ca. 0,5–1 cm erboven schuin af (hoge kant bij de knop, lage kant ertegenover).',
+          effect: 'De nieuwe scheut groeit naar buiten zodat het hart van de struik open en schimmelvrij blijft.',
+          tip: 'Zoom in op de foto om te zien hoe de schuine 45°-snede op de tak ligt.'
         });
       });
 
@@ -749,8 +761,10 @@ export function generatePruningPlan(analysis, plant, options = {}) {
         x2: clamp(centerX + bw * 0.12, 0.12, 0.92),
         y2: clamp(yMax - bh * 0.05, 0.42, 0.95),
         title: 'Dode, dunne & kruisende takjes bij basis weg',
-        reason: 'Haal ingedroogde bruine/zwarte takken en heel dunne sprieten helemaal tot bij de grond weg voor een luchtig en gezond hart.',
-        tip: 'Behoud de 3 tot 5 stevigste groene/gezonde basistakken.'
+        reason: 'Ingedroogde bruine/zwarte takken en sprieterige dunne twijgen geven geen mooie bloemen en houden licht en lucht bij de basis tegen.',
+        howTo: 'Knip dood, ziekelijk of heel dun hout (< potlooddikte bij rozen) helemaal vlak boven de grond weg. Houd de 3 tot 5 stevigste groene hoofdtakken over.',
+        effect: 'De struik steekt alle energie in krachtige bloeistengels en droogt sneller op na een regenbui.',
+        tip: 'Twijfel je of een tak dood is? Kras lichtjes met je nagel in de bast: groen eronder = levend, bruin/droog = dood.'
       });
 
       // Gewenste compacte vorm na snoei
@@ -795,8 +809,10 @@ export function generatePruningPlan(analysis, plant, options = {}) {
           x2: clamp(sp.x + span, 0.06, 0.94),
           y2: cutY - 0.012,
           title: `Oude bloemkop #${idx + 1} wegknippen`,
-          reason: 'Knip ALLEEN de uitgebloeide bloemkop af tot net boven het eerste paar dikke groene knoppen. Die knoppen geven dit seizoen de bloemen!',
-          tip: 'Ga niet dieper de struik in op jonge takken, anders snoei je de bloemknoppen weg.'
+          reason: 'Deze soort bloeit op oud hout: de knoppen voor de bloemen van dit jaar zitten al kant-en-klaar vlak onder de uitgebloeide bloem.',
+          howTo: 'Zoom in op de tak onder de oude bloem en zoek het eerste paar dikke, gezonde knoppen. Knip ca. 1 cm boven die knoppen recht of licht schuin af.',
+          effect: 'De oude bloemen maken plaats voor frisse scheuten die dit seizoen direct rijk gaan bloeien.',
+          tip: 'Knip nooit diep in jonge takken zonder oude bloem — daar zit de bloemknop juist op het puntje!'
         });
       });
 
@@ -813,8 +829,10 @@ export function generatePruningPlan(analysis, plant, options = {}) {
           x2: clamp(st.x + span, 0.08, 0.92),
           y2: clamp(yMax - bh * 0.10, 0.48, 0.95),
           title: `Verjongingssnoei: oudste tak #${i + 1} laag weg`,
-          reason: 'Neem jaarlijks ca. 20–25% van de dikste, oudste verhoutte takken laag bij de grond weg. Zo verjongt de struik zonder bloeiverlies.',
-          tip: 'Laat de jonge, frisse takken met dikke eindknoppen ongemoeid.'
+          reason: 'Oude, dikke, grijze takken bloeien na 3–4 jaar minder uitbundig en maken de struik houterig en te groot.',
+          howTo: 'Volg de oudste, meest verhoutte tak tot helemaal onderaan bij de grond en knip deze zo laag mogelijk (op ca. 5 cm) weg.',
+          effect: 'De struik vormt vanaf de wortel nieuwe jonge scheuten die volgend jaar weer volop bloeien, zonder dat je dit jaar bloei verliest.',
+          tip: 'Verwijder elk jaar maximaal 20–25% van de oudste takken (1 op de 4).'
         });
       }
 
@@ -848,8 +866,10 @@ export function generatePruningPlan(analysis, plant, options = {}) {
         x2: topRight + 0.02,
         y2: topY,
         title: 'Bovenkant waterpas toppen',
-        reason: 'Knip uitstekende topscheuten in één strakke lijn terug. Span bij lange hagen eventueel een touwtje als richtlijn.',
-        tip: 'Snoei bij bewolkt weer om bladverbranding te voorkomen.'
+        reason: 'Door de uitstekende topscheuten gelijk te knippen vertakt de haag veel dichter aan de bovenkant.',
+        howTo: 'Houd de heggenschaar horizontaal en knip in vloeiende bewegingen alle jonge uitlopers terug tot de rode lijn. Span bij een lange haag een touwtje.',
+        effect: 'Een strakke, volle bovenrand zonder gaten.',
+        tip: 'Snoei bij bewolkt weer om verbranding van vers geknipt blad te voorkomen.'
       });
 
       // 2. Linker zijkant (schuin taps toelopend!)
@@ -860,8 +880,10 @@ export function generatePruningPlan(analysis, plant, options = {}) {
         x2: topLeft,
         y2: topY,
         title: 'Linkerzijde in trapeziumvorm',
-        reason: 'Snoei de zijkant iets schuin naar binnen toe (boven 5–10 cm smaller dan onder), zodat ook de onderste takken genoeg zonlicht krijgen en de haag onderaan niet kaal wordt.',
-        tip: 'Werk rustig van onder naar boven.'
+        reason: 'Als een haag boven breder is dan onder, valt de onderkant in de schaduw en wordt deze bruin en kaal.',
+        howTo: 'Begin onderaan en beweeg de schaar rustig omhoog, waarbij je naar de top toe 5–10 cm meer naar binnen snoeit (volg de schuine rode lijn).',
+        effect: 'Zowel de top als de voet van de haag krijgen volop zonlicht en blijven tot aan de grond dichtgroen.',
+        tip: 'Doe na elke meter een stapje achteruit om te kijken of de lijn recht loopt.'
       });
 
       // 3. Rechter zijkant (schuin taps toelopend!)
@@ -872,8 +894,10 @@ export function generatePruningPlan(analysis, plant, options = {}) {
         x2: topRight,
         y2: topY,
         title: 'Rechterzijde in trapeziumvorm',
-        reason: 'Houd dezelfde lichte schuinte aan als links voor een symmetrische, dichte haag van onder tot boven.',
-        tip: 'Gebruik bij grootbladige hagen (zoals laurier) liever de snoeischaar.'
+        reason: 'Door beide kanten onder dezelfde lichte hoek te snoeien blijft de haag symmetrisch en sterk tegen zware sneeuw in de winter.',
+        howTo: 'Werk net als links van onder naar boven in dezelfde schuine hoek naar de bovenrand toe.',
+        effect: 'Een strakke, compacte haag die jarenlang mooi in model blijft.',
+        tip: 'Gebruik bij grootbladige hagen (zoals laurierkers) liever een snoeischaar per tak om bruine bladranden te voorkomen.'
       });
 
       targetShape = [
@@ -910,7 +934,9 @@ export function generatePruningPlan(analysis, plant, options = {}) {
         x2: clamp(xMax - bw * 0.06, 0.58, 0.94),
         y2: domeSideY,
         title: 'Koepelvormig terugknippen (in het groen!)',
-        reason: 'Knip ongeveer 1/3 van de groene scheuten en uitgebloeide bloemaren in een mooie bolle vorm terug. Zo blijft de plant compact en valt hij niet open.',
+        reason: 'Zonder jaarlijkse koepelsnoei wordt de plant snel lang, houtig en valt hij in het midden open.',
+        howTo: 'Pak plukjes scheuten vast of volg de rode boog met een scherpe schaar en knip ongeveer 1/3 van het groene loof en oude bloemstelen bolvormig af.',
+        effect: 'De plant vertakt direct onder de snede en vormt een compact, bol kussen vol bloemen.',
         tip: 'Blijf ALTIJD minstens 5–10 cm boven het kale, grijze oude hout!'
       });
 
@@ -921,7 +947,9 @@ export function generatePruningPlan(analysis, plant, options = {}) {
         x2: clamp(xMax - bw * 0.12, 0.55, 0.92),
         y2: woodyLimitY,
         title: 'STOP-grens: niet in het kale hout snoeien',
-        reason: 'Onder deze lijn zit vaak het oude, kale hout zonder groene blaadjes. Snoei hier niet onder, anders loopt de plant nauwelijks meer uit.',
+        reason: 'Het oude, grijze hout onderin heeft nauwelijks slapende knoppen. Als je hierin knipt blijft de struik vaak kaal en herstelt hij niet.',
+        howTo: 'Gebruik deze oranje lijn als veiligheidsgrens: knip nergens onder deze lijn en controleer voor elke knip of er onder je schaar nog groen blad zit.',
+        effect: 'De plant loopt gegarandeerd weer fris en dicht uit.',
         tip: 'Laat onderaan altijd een kraag van groen blad zitten.'
       });
 
@@ -953,7 +981,9 @@ export function generatePruningPlan(analysis, plant, options = {}) {
           x2: clamp(sideX + span, 0.06, 0.94),
           y2: y + 0.025,
           title: `Zijscheuten laag ${idx + 1} inkorten op 2–3 ogen`,
-          reason: 'Laat de dikke, blijvende gesteltakken staan en knip alle eenjarige zijscheuten kort terug tot 2 à 3 ogen (ca. 5–10 cm) vanaf de hoofdtak.',
+          reason: 'De lange hoofdtakken zorgen voor de hoogte en breedte; de bloemen of druiventrossen groeien op de korte zijscheuten die daarop ontstaan.',
+          howTo: 'Laat de dikke gesteltak heel en knip alle eenjarige zijtakjes die ervan af groeien terug tot 2 à 3 gezonde ogen (ca. 5–10 cm van de hoofdtak).',
+          effect: 'De plant geeft langs de hele lengte bloemen of vruchten in plaats van alleen helemaal bovenin.',
           tip: 'Bind lange hoofdtakken zo horizontaal mogelijk aan voor maximale bloei of vruchtzetting.'
         });
       });
@@ -965,7 +995,9 @@ export function generatePruningPlan(analysis, plant, options = {}) {
         x2: clamp(centerX + bw * 0.10, 0.08, 0.92),
         y2: clamp(yMax - bh * 0.10, 0.48, 0.95),
         title: '1 oudste, verhoutte tak verjongen',
-        reason: 'Neem indien de plant te vol wordt jaarlijks één zeer oude hoofdtak onderaan weg om ruimte te maken voor een krachtige jonge scheut.',
+        reason: 'Na een paar jaar raken de alleroudste hoofdtakken uitgeput en kaal onderaan.',
+        howTo: 'Alleen als de plant te dicht wordt: knip één heel oude, dikke hoofdtak laag bij de grond weg en leid een jonge scheut op die plek.',
+        effect: 'De klimplant blijft jong, vitaal en rijk bloeien van onder tot boven.',
         tip: plant.angleAdvice
       });
 
@@ -985,7 +1017,9 @@ export function generatePruningPlan(analysis, plant, options = {}) {
         x2: clamp(centerX + bw * 0.08, 0.08, 0.92),
         y2: clamp(crownMidY + bh * 0.06, 0.18, 0.84),
         title: 'Dode & schurende takken in het hart weg',
-        reason: `De ${plant.name.toLowerCase()} heeft van nature een prachtige vorm. Verwijder alleen dode twijgen en takken die tegen elkaar aan schuren.`,
+        reason: `De ${plant.name.toLowerCase()} groeit van nature in een sierlijke, open vorm. Te veel snoeien verstoort dat karakter en veroorzaakt lelijke waterloten.`,
+        howTo: 'Knip enkel dode (grijze, broze) twijgen en takken die tegen een andere tak aan schuren terug tot op de eerstvolgende gezonde vertakking.',
+        effect: 'De natuurlijke kroon blijft gezond en luchtig zonder verlies van sierwaarde.',
         tip: 'Minder is meer — knip nooit de hele buitenkant rond als een bol.'
       });
 
@@ -998,8 +1032,10 @@ export function generatePruningPlan(analysis, plant, options = {}) {
           x2: clamp(p.x + 0.06, 0.06, 0.94),
           y2: clamp(p.y + bh * 0.08, 0.10, 0.65),
           title: 'Enkele storende uitschieter corrigeren (optioneel)',
-          reason: 'Alleen als één tak het silhouet echt uit balans brengt, zet je deze terug tot op een mooie zijtak.',
-          tip: 'Knip terug tot een vertakking zodat er geen kale stomp ontstaat.'
+          reason: 'Soms schiet één enkele tak te ver buiten het natuurlijke silhouet uit.',
+          howTo: 'Volg deze tak iets terug de kroon in tot een naar buiten wijzende zijtak en knip hem vlak boven die splitsing af.',
+          effect: 'Het silhouet komt weer mooi in evenwicht zonder dat er een kale stomp zichtbaar blijft.',
+          tip: 'Knip altijd terug op een vertakking, niet halverwege een kale tak.'
         });
       }
 
@@ -1010,8 +1046,10 @@ export function generatePruningPlan(analysis, plant, options = {}) {
         x2: clamp(trunkX + bw * 0.16, 0.10, 0.92),
         y2: clamp(crownBaseY + bh * 0.08, 0.38, 0.94),
         title: 'Licht opkronen (optioneel)',
-        reason: 'Haal eventueel de allerlaagste twijgen weg voor een mooie open stamstructuur en vrije doorloop.',
-        tip: 'Niet meer dan 15% van de kroon per jaar verwijderen.'
+        reason: 'Door de allerlaagste twijgen weg te halen komt de mooie stamstructuur beter tot zijn recht en blijft er loop- of maairuimte over.',
+        howTo: 'Knip alleen de laagste dunne zijtakjes vlak buiten de takkraag weg; verwijder per jaar niet meer dan 10–15% van de totale kroon.',
+        effect: 'Een verzorgde, open basis met blijvend natuurlijk karakter.',
+        tip: 'Check de snoeikalender zodat je niet tijdens de vroege sapstroom snoeit.'
       });
 
       targetShape = buildArcPoints(centerX, crownMidY + bh * 0.05, bw * 0.47, (crownBaseY - yMin) * 0.56);

@@ -644,6 +644,163 @@ export const CUSTOM_STYLES = [
   }
 ];
 
+export const PRUNING_GUIDES = {
+  fruit_open: {
+    heading: 'Stap-voor-stap: Open vruchtkroon snoeien',
+    intro: 'Bij een fruitboom draait alles om licht en lucht in de kroon. Zon op de bladeren en vruchten geeft zoeter fruit en veel minder kans op schimmel.',
+    steps: [
+      {
+        title: '1. Begin met de 3 D’s (Dood, Beschadigd, Dwars)',
+        text: 'Gebruik een schone, scherpe schaar. Haal eerst alle dode, zieke en tegen elkaar aan schurende takken weg. Kijk daarna in het midden: takken die naar binnen groeien gaan eruit.'
+      },
+      {
+        title: '2. Haal steile waterloten weg',
+        text: 'Waterloten herken je als kaarsrechte, gladde scheuten die recht omhoog groeien. Ze kosten veel energie en geven geen fruit. Knip ze vlak bij de hoofdtak weg (net buiten de verdikte takkraag).'
+      },
+      {
+        title: '3. Spaar het vruchthout',
+        text: 'Korte, kronkelige twijgjes met dikke, ronde knoppen zijn vruchthout — laat deze juist zitten! Kort te lange zijtakken eventueel in boven een naar buiten wijzend oog.'
+      },
+      {
+        title: '4. Houd maat & nazorg',
+        text: 'Haal nooit meer dan 25–30% van de kroon in één jaar weg. Geef in het voorjaar een laagje compost rond de boomspiegel (niet direct tegen de stam).'
+      }
+    ]
+  },
+  new_wood_hard: {
+    heading: 'Stap-voor-stap: Terugsnoeien op nieuw hout',
+    intro: 'Deze plant maakt bloemen op scheuten die dit voorjaar en deze zomer pas groeien. Door nu stevig terug te snoeien wordt de struik voller, steviger en krijgt hij grotere bloemen.',
+    steps: [
+      {
+        title: '1. Verwijder dood en heel dun hout',
+        text: 'Begin onderaan: knip zwarte, ingedroogde takken en flinterdunne sprieten helemaal bij de basis weg. Laat 3 tot 6 krachtige, gezonde hoofdtakken staan.'
+      },
+      {
+        title: '2. Zoek een naar buiten wijzend oog',
+        text: 'Kijk langs elke hoofdtak op de hoogte van de rode snoeilijn naar een gezwollen knopje (oog) dat naar de buitenkant van de struik wijst. Daar groeit straks de nieuwe tak naartoe.'
+      },
+      {
+        title: '3. Knip schuin (45°) vlak boven de knop',
+        text: 'Zet de schaar ca. 0,5 tot 1 cm boven de knop en knip schuin aflopend van de knop weg. Zo blijft er geen dood stompje achter en loopt regenwater niet in de knop.'
+      },
+      {
+        title: '4. Voeding voor een sterke herstart',
+        text: 'Geef na de voorjaarssnoei wat organische mest of compost rond de voet en water bij aanhoudende droogte in april/mei.'
+      }
+    ]
+  },
+  old_wood_light: {
+    heading: 'Stap-voor-stap: Voorzichtig snoeien op oud hout',
+    intro: 'De bloemknoppen voor dit jaar zijn vorig jaar al gevormd! Snoei daarom terughoudend: je wilt de oude bloemen opruimen en de struik jong houden zonder de nieuwe knoppen weg te knippen.',
+    steps: [
+      {
+        title: '1. Herken de nieuwe bloemknoppen',
+        text: 'Zoom in op de toppen: vlak onder de verdorde bruine bloemkop zie je dikke, vaak groene of roodachtige knoppen. Dáár komen de nieuwe bloemen uit.'
+      },
+      {
+        title: '2. Knip alleen de oude bloemkop weg',
+        text: 'Zet de snoeischaar vlak boven het eerste (of tweede) gezonde knoppenpaar onder de oude bloem. Laat alle jonge takken met dikke eindknoppen verder met rust.'
+      },
+      {
+        title: '3. Verjong 1 op de 4 oudste takken',
+        text: 'Kies onderaan 1 à 2 heel dikke, grijze/oude takken die weinig nieuwe knoppen dragen en knip die helemaal laag bij de grond weg. Dat geeft ruimte aan frisse jonge scheuten.'
+      },
+      {
+        title: '4. Nazorg & voeding',
+        text: 'Strooi na het snoeien organische tuinmest of compost (bij hortensia eventueel speciale hortensiamest) en geef bij droog weer voldoende water.'
+      }
+    ]
+  },
+  hedge_trapezoid: {
+    heading: 'Stap-voor-stap: Strakke, gezonde haag snoeien',
+    intro: 'Het geheim van een haag die van onder tot boven dicht groen blijft, is de trapeziumvorm: aan de bovenkant 5 tot 10 cm smaller dan aan de grond.',
+    steps: [
+      {
+        title: '1. Kies bewolkt weer',
+        text: 'Snoei bij voorkeur op een bewolkte dag of aan het eind van de middag. Vers aangesneden blad verbrandt snel in de felle middagzon.'
+      },
+      {
+        title: '2. Snoei eerst de zijkanten schuin naar boven',
+        text: 'Werk rustig van beneden naar boven en houd het mes licht schuin naar binnen. Zo krijgen de onderste takken genoeg zonlicht en wordt de haag onderaan niet kaal.'
+      },
+      {
+        title: '3. Top daarna de bovenkant waterpas',
+        text: 'Span bij een lange haag een touwtje tussen twee stokken voor een kaarsrechte bovenlijn. Snoei pas op eindhoogte als de haag hoog genoeg is.'
+      },
+      {
+        title: '4. Ruim snoeiafval direct op',
+        text: 'Schud losse blaadjes uit de haag (en ruim taxus-snoeisel altijd direct op vanwege giftigheid). Geef bij droog weer extra water.'
+      }
+    ]
+  },
+  subshrub_dome: {
+    heading: 'Stap-voor-stap: Compacte koepelsnoei (boven het kale hout)',
+    intro: 'Halfheesters zoals lavendel verhouten van onderen. Door jaarlijks op tijd in het groene deel te knippen blijven ze jarenlang vol en vallen ze niet open.',
+    steps: [
+      {
+        title: '1. Zoek de grens tussen groen en kaal hout',
+        text: 'Duw de takjes iets opzij: onderaan zie je grijsbruin, kaal hout; daarboven zitten groene blaadjes en jonge scheutjes. Onthoud die grens goed.'
+      },
+      {
+        title: '2. Knip ca. 1/3 weg in een bolle koepel',
+        text: 'Knip de uitgebloeide stengels en ongeveer een derde van het groene blad weg in een mooie ronde boog. Laat altijd minstens 5–10 cm groen staan!'
+      },
+      {
+        title: '3. Blijf boven de oranje STOP-lijn',
+        text: 'Snoei nooit diep tot in het oude, bladloze hout — daar zitten nauwelijks slapende knoppen meer, waardoor kale gaten ontstaan.'
+      },
+      {
+        title: '4. Lichte zomersnoei na de bloei',
+        text: 'Knip in augustus/september enkel de uitgebloeide bloemaren af met een klein puntje groen; de hoofdsnoei doe je pas weer in maart/april.'
+      }
+    ]
+  },
+  climber_spur: {
+    heading: 'Stap-voor-stap: Klimplant op gesteltakken snoeien',
+    intro: 'Bij klimrozen en druiven vormen de lange hoofdtakken het blijvende geraamte. De bloemen en vruchten ontstaan vooral op de korte zijscheuten.',
+    steps: [
+      {
+        title: '1. Behoud het hoofdgerecht (gesteltakken)',
+        text: 'Zoek de dikke, lange hoofdtakken die langs de muur, pergola of draad lopen. Knip deze niet kort, maar bind ze indien mogelijk horizontaal of waaiervormig aan.'
+      },
+      {
+        title: '2. Kort alle zijscheuten in op 2–3 ogen',
+        text: 'Alle eenjarige zijtakjes die op de hoofdtakken groeien knip je kort terug tot 2 à 3 gezonde knoppen (ongeveer 5–10 cm vanaf de hoofdtak).'
+      },
+      {
+        title: '3. Verjong alleen bij drukte',
+        text: 'Wordt de plant na enkele jaren te vol of verhout? Haal dan één heel oude hoofdtak onderaan weg en leid een jonge, sterke scheut in zijn plaats.'
+      },
+      {
+        title: '4. Controleer binddraad',
+        text: 'Kijk of oude draden niet in de groeiende schors snijden en bind takken losjes in een 8-vorm vast.'
+      }
+    ]
+  },
+  ornamental_min: {
+    heading: 'Stap-voor-stap: Respectvolle onderhoudssnoei',
+    intro: 'Sierbomen zoals de Japanse esdoorn, magnolia en het krentenboompje zijn op hun mooist in hun natuurlijke vorm. Snoei daarom zo weinig mogelijk.',
+    steps: [
+      {
+        title: '1. Kies het juiste moment (let op bloeders!)',
+        text: 'Controleer de snoeikalender hierboven. Bomen zoals esdoorn (Acer) mogen nooit in de late winter/vroege voorjaar gesnoeid worden omdat de sapstroom dan hevig bloedt.'
+      },
+      {
+        title: '2. Alleen dood, ziek en schurend hout weg',
+        text: 'Loop rondom de boom en knip eerst alle dode twijgjes en takken weg die tegen een andere tak aan schuren en wondjes veroorzaken.'
+      },
+      {
+        title: '3. Corrigeer een enkele uitschieter bij een vertakking',
+        text: 'Steekt één tak echt storend uit? Volg die tak terug naar een mooie zijtak en knip hem dáár weg — zo ontstaan er geen lelijke stompjes of bezemgroei.'
+      },
+      {
+        title: '4. Maximaal 10–15% per jaar',
+        text: 'Doe een stapje achteruit na elke 2–3 snedes om het natuurlijke silhouet te bewaken.'
+      }
+    ]
+  }
+};
+
 export function createCustomPlant(name, styleId = 'new_wood_hard') {
   const tpl = CUSTOM_STYLES.find(s => s.id === styleId) || CUSTOM_STYLES[1];
   return {
