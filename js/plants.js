@@ -13,10 +13,11 @@ export const MONTHS_FULL = [
 export const CATEGORIES = [
   { id: 'all', label: 'Alles' },
   { id: 'fruitboom', label: 'Fruitbomen' },
+  { id: 'bessen', label: 'Bessenstruiken' },
+  { id: 'klimplant', label: 'Klimplanten & kiwi' },
   { id: 'struik', label: 'Bloeiende struiken' },
   { id: 'haag', label: 'Hagen & vorm' },
   { id: 'sierboom', label: 'Sierbomen' },
-  { id: 'klimplant', label: 'Klimplanten & bes' },
 ];
 
 /**
@@ -466,7 +467,7 @@ export const PLANTS = [
     id: 'framboos-herfst',
     name: 'Herfstframboos',
     latin: 'Rubus idaeus (herfstdragend)',
-    category: 'klimplant',
+    category: 'bessen',
     pruningStyle: 'new_wood_hard',
     cutHeightRatio: 0.12,
     mainMonths: [2, 3],
@@ -476,16 +477,36 @@ export const PLANTS = [
     angleAdvice: 'Knip in februari/maart ALLE stengels tot ca. 5–10 cm boven de grond af.',
     summary: 'Herfstframbozen (zoals Autumn Bliss / Polka) dragen vrucht op eenjarig hout. Geheel terugsnoeien in de late winter geeft de sterkste nieuwe scheuten.',
     warnings: [
-      'Heb je een ZOMERframboos? Knip dan alleen de bruine, afgedragen stengels weg en laat de groene jonge scheuten staan!'
+      'Heb je een ZOMERframboos? Kies die in de lijst: daarbij knip je alleen de oude, afgedragen stengels weg en spaar je de jonge groene scheuten!'
     ],
     visualProfile: { shape: 'shrub', foliage: 'bare_or_thorny', flowerHue: null, density: 'low' },
-    aliases: ['framboos', 'frambozen', 'rubus', 'bessen']
+    aliases: ['framboos', 'frambozen', 'rubus', 'bessen', 'autumn bliss', 'polka']
+  },
+  {
+    id: 'framboos-zomer',
+    name: 'Zomerframboos',
+    latin: 'Rubus idaeus (zomerdragend)',
+    category: 'bessen',
+    pruningStyle: 'berry_cane',
+    cutHeightRatio: 0.15,
+    mainMonths: [8, 9],
+    lightMonths: [2, 3],
+    avoidMonths: [5, 6, 7],
+    tools: ['Snoeischaar', 'Handschoenen', 'Binddraad'],
+    angleAdvice: 'Knip direct na de oogst alle bruine, afgedragen stengels tot vlak boven de grond weg. Bind 6–8 sterke jonge groene scheuten per strekkende meter aan.',
+    summary: 'Zomerframbozen dragen op tweejarig hout. Door na de oogst direct de oude stengels weg te halen krijgen de jonge groene scheuten licht en lucht voor volgend jaar.',
+    warnings: [
+      'Knip de jonge, gladde groene scheuten NIET weg — daar groeien volgend jaar zomer de frambozen aan!',
+      'Top in februari eventueel alleen de bovenste 10–15 cm als de stengels boven het rek uitsteken.'
+    ],
+    visualProfile: { shape: 'shrub', foliage: 'bare_or_thorny', flowerHue: null, density: 'low' },
+    aliases: ['framboos', 'frambozen', 'rubus', 'glen ample', 'malling promise', 'bessen']
   },
   {
     id: 'blauwe-bes',
     name: 'Blauwe bes',
     latin: 'Vaccinium corymbosum',
-    category: 'klimplant',
+    category: 'bessen',
     pruningStyle: 'old_wood_light',
     cutHeightRatio: 0.68,
     mainMonths: [2, 3],
@@ -495,10 +516,266 @@ export const PLANTS = [
     angleAdvice: 'Haal elk jaar de 2 oudste, dikke, grijze takken laag bij de grond weg en verwijder laag hangende of kruisende twijgjes.',
     summary: 'De mooiste bessen groeien op 2- en 3-jarige takken. Door jaarlijks de oudste takken weg te nemen blijft de struik jong en productief.',
     warnings: [
-      'Snoei de eerste 3 jaar na aanplant nauwelijks; laat de struik eerst een stevig gestel vormen.'
+      'Snoei de eerste 3 jaar na aanplant nauwelijks; laat de struik eerst een stevig gestel vormen.',
+      'Blauwe bes houdt van zure grond (turf/tuinaarde voor zuurminnende planten).'
     ],
     visualProfile: { shape: 'shrub', foliage: 'leafy', flowerHue: null, density: 'medium' },
-    aliases: ['bosbes', 'vaccinium', 'bessenstruik']
+    aliases: ['bosbes', 'vaccinium', 'bessenstruik', 'bluecrop', 'duke']
+  },
+  {
+    id: 'rode-witte-bes',
+    name: 'Rode & witte bes (Aalbes)',
+    latin: 'Ribes rubrum',
+    category: 'bessen',
+    pruningStyle: 'old_wood_light',
+    cutHeightRatio: 0.65,
+    mainMonths: [1, 2, 3],
+    lightMonths: [6, 7],
+    avoidMonths: [4, 5, 9, 10],
+    tools: ['Snoeischaar', 'Takkenschaar'],
+    angleAdvice: 'Behoud 6–8 open gespreide hoofdtakken. Kort eenjarige zijscheuten in de winter in op 2–3 ogen (korte vruchttakjes) en haal jaarlijks 1–2 oudste zwarte/grijze takken laag weg.',
+    summary: 'Rode en witte bessen dragen op korte vruchtspoortjes aan 2- tot 4-jarige takken. In juni/juli kun je lange jonge zijscheuten toppen op 5 bladeren zodat zon bij de trossen komt.',
+    warnings: [
+      'Snoei niet zo radicaal als een zwarte bes — laat gezonde 2- en 3-jarige hoofdtakken juist staan voor de grootste trossen.',
+      'Houd het hart van de struik open tegen schimmels en om makkelijker te plukken.'
+    ],
+    visualProfile: { shape: 'shrub', foliage: 'leafy', flowerHue: 'red_pink', density: 'medium' },
+    aliases: ['aalbes', 'rode bes', 'witte bes', 'roze bes', 'ribes', 'jonkheer van tets', 'bessenstruik']
+  },
+  {
+    id: 'zwarte-bes',
+    name: 'Zwarte bes (Cassis)',
+    latin: 'Ribes nigrum',
+    category: 'bessen',
+    pruningStyle: 'berry_cane',
+    cutHeightRatio: 0.16,
+    mainMonths: [11, 12, 1, 2, 3],
+    lightMonths: [8],
+    avoidMonths: [4, 5, 6],
+    tools: ['Snoeischaar', 'Takkenschaar'],
+    angleAdvice: 'Knip elk jaar 1/3 van de oudste, donkerste en dikste takken helemaal tot vlak boven de grond weg. Laat de lichtbruine, eenjarige jonge scheuten volledig heel!',
+    summary: 'Anders dan de rode bes draagt de zwarte bes de meeste en grootste bessen op eenjarig hout! Stevige verjongingssnoei onderaan zorgt elk jaar voor een stroom nieuwe vruchttakken.',
+    warnings: [
+      'Kort de jonge, eenjarige scheuten NIET in aan de toppen — daar zitten juist de meeste bloemknoppen voor komende zomer!',
+      'Sterke geur aan de bladeren en knoppen is normaal voor zwarte bes.'
+    ],
+    visualProfile: { shape: 'shrub', foliage: 'leafy', flowerHue: null, density: 'medium' },
+    aliases: ['cassis', 'ribes nigrum', 'zwarte bessen', 'titania', 'ben sarek', 'bessenstruik']
+  },
+  {
+    id: 'kruisbes',
+    name: 'Kruisbes (Klapbes)',
+    latin: 'Ribes uva-crispa',
+    category: 'bessen',
+    pruningStyle: 'old_wood_light',
+    cutHeightRatio: 0.66,
+    mainMonths: [1, 2, 3],
+    lightMonths: [6, 7],
+    avoidMonths: [4, 5, 9, 10],
+    tools: ['Snoeischaar', 'Dikke tuinhandschoenen'],
+    angleAdvice: 'Houd een open komvorm met 5–7 hoofdtakken zodat je hand er tussendoor kan bij het plukken. Kort zijscheuten in tot 2–3 ogen boven een omhoog/buiten wijzend oog en verwijder laag hangende takken.',
+    summary: 'Kruisbessen dragen op 2- en 3-jarig hout en zijn gevoelig voor meeldauw als de struik te dicht wordt. Een luchtig, open hart en lichte zomersnoei (toppen op 5 blaadjes) houden de struik gezond.',
+    warnings: [
+      'Draag stevige handschoenen tegen de scherpe doorns.',
+      'Snoei laag over de grond hangende takken altijd weg om opspattend schimmelwater (Amerikaanse kruisbessenmeeldauw) te voorkomen.'
+    ],
+    visualProfile: { shape: 'shrub', foliage: 'bare_or_thorny', flowerHue: null, density: 'medium' },
+    aliases: ['klapbes', 'stekelbes', 'ribes', 'hinnonmaki', 'invicta', 'bessenstruik']
+  },
+  {
+    id: 'jostabes',
+    name: 'Jostabes',
+    latin: 'Ribes × nidigrolaria',
+    category: 'bessen',
+    pruningStyle: 'berry_cane',
+    cutHeightRatio: 0.18,
+    mainMonths: [1, 2, 3],
+    lightMonths: [7, 8],
+    avoidMonths: [4, 5, 6],
+    tools: ['Snoeischaar', 'Takkenschaar'],
+    angleAdvice: 'Neem jaarlijks 1/3 van de oudste, dikste takken laag bij de basis weg en dun kruisende takken uit. De jostabes is een krachtige groeier en mag gerust wat ruimte krijgen.',
+    summary: 'Doornloze kruising tussen zwarte bes en kruisbes. Groeit groot en vitaal uit en draagt het best op 1- tot 3-jarig hout; jaarlijks verjongen houdt de oogst hoog en de struik beheersbaar.',
+    warnings: [
+      'Zonder regelmatige verjongingssnoei wordt de jostabes al snel 2 meter breed en dicht van binnen.'
+    ],
+    visualProfile: { shape: 'shrub', foliage: 'leafy', flowerHue: null, density: 'high' },
+    aliases: ['josta', 'ribes', 'bessenstruik', 'zwarte bes kruisbes']
+  },
+  {
+    id: 'braam',
+    name: 'Braam (Doornloze braam)',
+    latin: 'Rubus fruticosus',
+    category: 'bessen',
+    pruningStyle: 'berry_cane',
+    cutHeightRatio: 0.14,
+    mainMonths: [8, 9, 10],
+    lightMonths: [2, 3],
+    avoidMonths: [5, 6, 7],
+    tools: ['Snoeischaar', 'Takkenschaar', 'Handschoenen', 'Binddraad'],
+    angleAdvice: 'Knip direct na de oogst alle oude takken waar bramen aan zaten helemaal tot vlak bij de grond weg. Bind 4–6 sterke jonge, groene scheuten waaiervormig of horizontaal aan voor volgend jaar.',
+    summary: 'Bramen dragen op tweejarige stengels. Houd de oude vruchtdragende stengels aan één kant van het rek en leid de nieuwe scheuten naar de andere kant — dan is snoeien na de oogst een fluitje van een cent.',
+    warnings: [
+      'Verwijder zwakke of overtollige jonge scheuten zodat er maximaal 5–6 krachtige ranken overblijven.',
+      'Kort eventuele lange zijscheuten in het voorjaar in op 2–3 ogen.'
+    ],
+    visualProfile: { shape: 'climber', foliage: 'leafy', flowerHue: null, density: 'medium' },
+    aliases: ['bramen', 'doornloze braam', 'loch ness', 'triple crown', 'thornfree', 'rubus', 'bessen']
+  },
+  {
+    id: 'taybes',
+    name: 'Taybes / Loganbes',
+    latin: 'Rubus × loganobaccus',
+    category: 'bessen',
+    pruningStyle: 'berry_cane',
+    cutHeightRatio: 0.14,
+    mainMonths: [8, 9, 10],
+    lightMonths: [2, 3],
+    avoidMonths: [5, 6, 7],
+    tools: ['Snoeischaar', 'Dikke handschoenen', 'Binddraad'],
+    angleAdvice: 'Knip na de oogst alle afgedragen 2-jarige ranken tot aan de grond weg en bind de lange nieuwe scheuten horizontaal langs draden aan.',
+    summary: 'Kruising tussen framboos en braam met grote, aromatische langwerpige bessen. Snoeiwijze is gelijk aan de zomerframboos en braam: oud hout eruit, jong hout aanbinden.',
+    warnings: [
+      'Taybessen hebben fijne doorns — draag stevige handschoenen tijdens het aanbinden en snoeien.'
+    ],
+    visualProfile: { shape: 'climber', foliage: 'bare_or_thorny', flowerHue: null, density: 'medium' },
+    aliases: ['tayberry', 'loganbes', 'loganberry', 'boysenbes', 'rubus', 'bessen']
+  },
+  {
+    id: 'honingbes',
+    name: 'Honingbes (Haskap)',
+    latin: 'Lonicera caerulea var. kamtschatica',
+    category: 'bessen',
+    pruningStyle: 'old_wood_light',
+    cutHeightRatio: 0.72,
+    mainMonths: [2, 3],
+    lightMonths: [6, 7],
+    avoidMonths: [10, 11],
+    tools: ['Snoeischaar'],
+    angleAdvice: 'Snoei de eerste 3–4 jaar nauwelijks. Daarna elk jaar in de late winter (of direct na de vroege oogst in juni) 1/4 van de oudste, donkere takken laag wegknippen en kruisende twijgen uitdunnen.',
+    summary: 'Extreem winterharde, zeer vroege bessenstruik (oogst al in mei/juni!). Vraagt weinig snoei: alleen het hart open houden en langzaam verjongen.',
+    warnings: [
+      'Knip jonge takken niet rondom in — honingbes bloeit al heel vroeg in het voorjaar (maart) op overjarig hout!',
+      'Voor een rijke oogst zijn meestal 2 verschillende rassen nodig voor kruisbestuiving.'
+    ],
+    visualProfile: { shape: 'shrub', foliage: 'leafy', flowerHue: null, density: 'medium' },
+    aliases: ['haskap', 'meibes', 'lonicera', 'kamperfoeliebes', 'bessenstruik']
+  },
+  {
+    id: 'vlierbes',
+    name: 'Vlierbes (Gewone vlier)',
+    latin: 'Sambucus nigra',
+    category: 'bessen',
+    pruningStyle: 'berry_cane',
+    cutHeightRatio: 0.22,
+    mainMonths: [2, 3],
+    lightMonths: [1],
+    avoidMonths: [5, 6, 7, 8],
+    tools: ['Snoeischaar', 'Takkenschaar', 'Snoeizaag'],
+    angleAdvice: 'Neem in februari/maart 1/3 van de oudste, dikste stammen laag bij de grond weg en kort te hoog uitgeschoten takken in boven een zijtak. Jonge takken geven de grootste bloemschermen en bessen.',
+    summary: 'Groeikrachtige bessenstruik voor vlierbloesem en donkere vlierbessen. Verdraagt snoei uitstekend en blijft door jaarlijks verjongen mooi bereikbaar om te oogsten.',
+    warnings: [
+      'Wil je bloemen en bessen oogsten? Knip dan niet de hele struik in één keer kort (dat doe je alleen bij siervlieren voor het blad).'
+    ],
+    visualProfile: { shape: 'shrub', foliage: 'leafy', flowerHue: 'white_dry', density: 'medium' },
+    aliases: ['vlier', 'sambucus', 'black lace', 'vlierbloesem', 'bessenstruik']
+  },
+  {
+    id: 'gojibes',
+    name: 'Gojibes (Boksdoorn)',
+    latin: 'Lycium barbarum',
+    category: 'bessen',
+    pruningStyle: 'new_wood_hard',
+    cutHeightRatio: 0.42,
+    mainMonths: [3, 4],
+    lightMonths: [6, 7],
+    avoidMonths: [11, 12, 1],
+    tools: ['Snoeischaar', 'Handschoenen'],
+    angleAdvice: 'Snoei in maart/april lange, slappe uitlopers flink terug (ca. 1/3 tot 1/2) zodat de struik sterk vertakt; top in juni lange zomerscheuten op 40–50 cm voor veel extra bloemen.',
+    summary: 'Gojibes bloeit en draagt bessen op nieuw hout. Zonder jaarlijkse terugsnoei vormt hij lange, overhangende slierten met weinig bessen; snoeien verdubbelt de oogst.',
+    warnings: [
+      'Verwijder ongewenste wortelopslag rond de struik zodat hij niet gaat woekeren.'
+    ],
+    visualProfile: { shape: 'shrub', foliage: 'silvery_green', flowerHue: 'purple', density: 'medium' },
+    aliases: ['goji', 'boksdoorn', 'lycium', 'superfood', 'bessenstruik']
+  },
+  {
+    id: 'appelbes',
+    name: 'Appelbes (Aronia)',
+    latin: 'Aronia melanocarpa',
+    category: 'bessen',
+    pruningStyle: 'old_wood_light',
+    cutHeightRatio: 0.70,
+    mainMonths: [2, 3],
+    lightMonths: [1],
+    avoidMonths: [5, 6, 7, 8],
+    tools: ['Snoeischaar', 'Takkenschaar'],
+    angleAdvice: 'Haal in februari/maart 1/4 van de oudste, dikste takken laag bij de basis weg en verwijder dode of schurende takken in het midden.',
+    summary: 'Sterke, onderhoudsarme bessenstruik met witte voorjaarsbloesem, gezonde zwarte bessen en schitterende rode herfstkleur. Enkel licht verjongen is genoeg.',
+    warnings: [
+      'Knip niet rondom alle toppen af in het voorjaar, dan snoei je de bloemtrossen weg.'
+    ],
+    visualProfile: { shape: 'shrub', foliage: 'leafy', flowerHue: 'white_dry', density: 'medium' },
+    aliases: ['aronia', 'zwarte appelbes', 'bessenstruik']
+  },
+  {
+    id: 'duindoorn',
+    name: 'Duindoorn',
+    latin: 'Hippophae rhamnoides',
+    category: 'bessen',
+    pruningStyle: 'old_wood_light',
+    cutHeightRatio: 0.68,
+    mainMonths: [2, 3],
+    lightMonths: [8, 9],
+    avoidMonths: [10, 11, 12],
+    tools: ['Snoeischaar', 'Takkenschaar', 'Dikke handschoenen'],
+    angleAdvice: 'Dun in februari/maart het hart licht uit en verwijder dood hout en 1–2 oudste takken onderaan. Tijdens de oogst kun je hele besdragende twijgjes wegknippen (dat vervangt deels de snoei!).',
+    summary: 'Zilvergrijze struik vol vitamine-C-rijke oranje bessen. Verdraagt lichte uitdunning goed en houdt van volle zon.',
+    warnings: [
+      'Pas op voor de lange, vlijmscherpe doorns!',
+      'Duindoorn is tweehuizig: voor bessen heb je een vrouwelijke én een mannelijke plant nodig.'
+    ],
+    visualProfile: { shape: 'shrub', foliage: 'silvery_green', flowerHue: null, density: 'medium' },
+    aliases: ['hippophae', 'oranje bes', 'bessenstruik']
+  },
+  {
+    id: 'kiwibes',
+    name: 'Kiwibes',
+    latin: 'Actinidia arguta',
+    category: 'klimplant',
+    pruningStyle: 'climber_spur',
+    cutHeightRatio: 0.45,
+    mainMonths: [12, 1], // Vroege winter!
+    lightMonths: [6, 7, 8], // Belangrijke zomersnoei!
+    avoidMonths: [2, 3, 4], // Hevige bloeder!
+    tools: ['Snoeischaar', 'Takkenschaar', 'Binddraad'],
+    angleAdvice: 'Wintersnoei (dec–jan): behoud de vaste gesteltakken en kort eenjarige zijscheuten in op 2–3 ogen voorbij de laatste vrucht (of vervang 3-jarig vruchthout door een sterke jonge zijscheut). Zomersnoei (jun–aug): top lange ranken op 5–7 bladeren na de laatste tros.',
+    summary: 'Sterke, winterharde klimmer met gladde eetbare minikiwi’s. Tweemaal per jaar snoeien (vroege winter + zomer) is essentieel om een wirwar te voorkomen en veel zon op de bessen te krijgen.',
+    warnings: [
+      'NIET snoeien in februari, maart of april! Net als druif en gewone kiwi is de kiwibes een hevige "bloeder" waardoor de plant veel sap verliest.',
+      'Voor vruchten heb je een mannelijke + vrouwelijke plant nodig (tenzij je een zelfbestuivend ras zoals "Issai" hebt).'
+    ],
+    visualProfile: { shape: 'climber', foliage: 'leafy', flowerHue: null, density: 'high' },
+    aliases: ['mini kiwi', 'minikiwi', 'actinidia arguta', 'issai', 'weiki', 'geneva', 'kiwi', 'bessen']
+  },
+  {
+    id: 'kiwi',
+    name: 'Gewone kiwi',
+    latin: 'Actinidia deliciosa',
+    category: 'klimplant',
+    pruningStyle: 'climber_spur',
+    cutHeightRatio: 0.45,
+    mainMonths: [12, 1], // Strikt vroege winter!
+    lightMonths: [6, 7, 8], // Zomersnoei ranken toppen!
+    avoidMonths: [2, 3, 4], // Bloedgevaar!
+    tools: ['Snoeischaar', 'Takkenschaar', 'Binddraad'],
+    angleAdvice: 'Wintersnoei (dec–jan): laat de stevige horizontale gesteltakken staan, kort afgedragen zijtakken in op 2–4 knoppen en vernieuw oud vruchthout. Zomersnoei (jun–aug): knip lange, woekerende scheuten terug tot 6–8 bladeren voorbij de vruchten.',
+    summary: 'Zeer groeikrachtige klimplant die zonder stevige winter- én zomersnoei vooral bladeren maakt en weinig grote vruchten geeft. Leid 2–4 hoofdtakken horizontaal langs draden of een pergola.',
+    warnings: [
+      'NOOIT snoeien tussen februari en april — de sapstroom komt extreem vroeg op gang waardoor de kiwi hevig gaat bloeden!',
+      'Niet-vruchtdragende waterloten in de zomer direct wegnemen zodat alle energie naar de kiwi’s gaat.'
+    ],
+    visualProfile: { shape: 'climber', foliage: 'leafy', flowerHue: null, density: 'high' },
+    aliases: ['actinidia deliciosa', 'hayward', 'jenny', 'boskoop', 'klimplant', 'kiwiplant']
   },
   {
     id: 'clematis',
@@ -628,6 +905,19 @@ export const CUSTOM_STYLES = [
     summary: 'Houd de plant compact door jaarlijks in het voorjaar in het groene deel te snoeien.',
     warnings: ['Snoei niet tot in het oude, kale hout.'],
     cutHeightRatio: 0.56
+  },
+  {
+    id: 'berry_cane',
+    label: 'Bessenstruik (oud hout onderaan weg)',
+    desc: 'Afgedragen/oudste stengels tot de grond weg, jonge scheuten sparen',
+    mainMonths: [1, 2, 3],
+    lightMonths: [8, 9],
+    avoidMonths: [5, 6],
+    tools: ['Snoeischaar', 'Takkenschaar', 'Handschoenen'],
+    angleAdvice: 'Knip oude, donkere of afgedragen stengels helemaal vlak boven de grond weg en spaar de jonge, gezonde scheuten.',
+    summary: 'Bessenstruiken zoals zwarte bes, zomerframboos en braam blijven het meest productief door jaarlijks de oudste stengels bij de grond weg te halen.',
+    warnings: ['Laat de jonge, frisse eenjarige scheuten heel — daarop groeit de volgende oogst!'],
+    cutHeightRatio: 0.16
   },
   {
     id: 'ornamental_min',
@@ -774,6 +1064,28 @@ export const PRUNING_GUIDES = {
       {
         title: '4. Controleer binddraad',
         text: 'Kijk of oude draden niet in de groeiende schors snijden en bind takken losjes in een 8-vorm vast.'
+      }
+    ]
+  },
+  berry_cane: {
+    heading: 'Stap-voor-stap: Bessenstengels verjongen (oud weg, jong sparen)',
+    intro: 'Bij bessenstruiken zoals zwarte bes, zomerframboos, braam en taybes draait snoeien om vernieuwing: de oude, afgedragen stengels gaan helemaal weg bij de grond zodat jonge scheuten volop licht en voeding krijgen.',
+    steps: [
+      {
+        title: '1. Onderscheid oud hout van jonge scheuten',
+        text: 'Oude stengels zijn dikker, donkerder bruin/grijs, hebben vertakkingen of oude vruchtsteeltjes. Jonge eenjarige scheuten zijn gladder, lichter (groen of lichtbruin) en groeien recht uit de voet.'
+      },
+      {
+        title: '2. Knip oude/afgedragen stengels vlak boven de grond weg',
+        text: 'Volg elke oude of afgedragen tak tot ca. 5 cm boven de aarde en knip hem daar helemaal weg (volg de rode snedes onderaan de foto). Laat geen lange stompjes staan.'
+      },
+      {
+        title: '3. Spaar en verdeel de sterkste jonge scheuten',
+        text: 'Kies de 5 tot 8 krachtigste jonge scheuten uit en knip heel zwakke, dunne sprieten weg. Bij framboos, braam en taybes bind je de jonge scheuten mooi gespreid aan draden vast.'
+      },
+      {
+        title: '4. Mulchen & voeden voor grote bessen',
+        text: 'Leg na het snoeien een laagje compost rond de voet van de struik (bessen wortelen oppervlakkig!) en geef bij droog weer in het voorjaar voldoende water.'
       }
     ]
   },
