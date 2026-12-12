@@ -38,12 +38,15 @@ export class PruningCanvas {
     if (this.canvas.parentElement) {
       this._resizeObserver.observe(this.canvas.parentElement);
     }
+    window.addEventListener('resize', () => this.resize());
+    window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 150));
   }
 
   setImage(img) {
     this.image = img;
     this.resize();
     this.render();
+    requestAnimationFrame(() => this.resize());
   }
 
   setPlan(plan) {
@@ -90,20 +93,26 @@ export class PruningCanvas {
 
   resize() {
     if (!this.image || !this.canvas.parentElement) return;
-    const containerW = Math.max(260, this.canvas.parentElement.clientWidth);
-    const maxH = window.innerWidth < 768 ? 460 : 580;
+    // Voorkom dat een oude grotere canvas-breedte de container oprekt bij schermverkleining
+    this.canvas.style.width = '0px';
+    const rawW = this.canvas.parentElement.clientWidth;
+    const viewportLimit = Math.max(220, window.innerWidth - 40);
+    const containerW = Math.min(rawW > 0 ? rawW : viewportLimit, viewportLimit);
+    const maxH = window.innerWidth < 768
+      ? Math.min(430, Math.round(window.innerHeight * 0.56))
+      : 580;
     const aspect = this.image.naturalWidth / Math.max(1, this.image.naturalHeight);
 
     let cssW = containerW;
     let cssH = cssW / aspect;
     if (cssH > maxH) {
       cssH = maxH;
-      cssW = cssH * aspect;
+      cssW = Math.min(containerW, cssH * aspect);
     }
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.cssWidth = Math.round(cssW);
-    this.cssHeight = Math.round(cssH);
+    this.cssWidth = Math.max(180, Math.round(cssW));
+    this.cssHeight = Math.max(140, Math.round(cssH));
     this.canvas.style.width = `${this.cssWidth}px`;
     this.canvas.style.height = `${this.cssHeight}px`;
     this.canvas.width = Math.round(this.cssWidth * dpr);
